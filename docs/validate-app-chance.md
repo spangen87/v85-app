@@ -36,3 +36,21 @@ lopp kan förekomma i olika tidsintervall. Tabellen visar både totalt och per
 kalendermånad. Kontrollera antalet lopp i varje grupp och pröva den valda
 regeln på ytterligare en tidsperiod utan att justera den på facit. Pröva
 även systemens täckning på nya omgångar innan #117 tas upp.
+
+## Första körningen (2026-12-05)
+
+Lopp med start 2026-11-10–2026-12-05 och en ensam vinnare, senaste förhandsbild per
+lopp och tidsintervall. Ingen tidsenlig Grund fanns (`grund` = `null`), så bara
+marknadsdelen är prövad. Log-loss, lägre är bättre:
+
+| Tidsintervall | Lopp | Tidigare 50/50 | Fasta vikter | Gemensam Chans |
+|---------------|-----:|---------------:|-------------:|---------------:|
+| 0–30 min      |   44 |         1,7100 |       1,7156 |         1,7156 |
+| 30 min–6 h    |  279 |         1,7817 |       1,7975 |         1,7892 |
+| 6 h eller mer |  278 |         1,8634 |       1,9182 |         1,8532 |
+
+Dämpningen gör nytta mot de fasta vikterna i båda de tidiga intervallen. Mot
+tidigare 50/50 är gemensam Chans bättre från 6 timmar före start men något
+sämre närmare start; skillnaderna är små i förhållande till urvalet. December
+(32 lopp per intervall) gick åt andra hållet från 6 timmar. Ingen förbättring
+mot 50/50 är alltså visad än; följ upp på nästa period utan att justera regeln.

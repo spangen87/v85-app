@@ -186,13 +186,15 @@ export interface ChanceTiming {
 /**
  * Provisorisk policy, inte nya skattade vikter. Full vikt för odds hämtade
  * högst 30 min före start, 25 % av slutoddsens vikt från 6 timmar före start
- * och vid okänd tid. Mät mot nya ögonblicksbilder före bred lansering.
+ * och vid okänd tid. Odds hämtade efter start är slutodds (ATG låser dem vid
+ * start) och får full vikt — det händer när en omgång hämtas om medan senare
+ * avdelningar ännu inte startat. Mät mot nya ögonblicksbilder före bred lansering.
  */
 export function oddsWeightForTiming({ startTime, oddsFetchedAt }: ChanceTiming): number {
   const start = Date.parse(startTime ?? "");
   const fetched = Date.parse(oddsFetchedAt ?? "");
   const minutes = (start - fetched) / 60_000;
-  if (!Number.isFinite(minutes) || minutes < 0) return 0.25;
+  if (!Number.isFinite(minutes)) return 0.25;
   return 0.25 + 0.75 * Math.max(0, Math.min(1, (360 - minutes) / 330));
 }
 
