@@ -188,7 +188,7 @@ Medan du bygger visar kupongen samma mått för ditt eget system. Där står ock
 
 #### Se dina system
 
-Under **System** i menyn finns **Mina system**. Välj omgång överst. Där ligger dina **utkast** och **sparade system**. Varje system visar avdelningarna med de hästar du valt, antal rader och kostnad. När omgången är rättad står resultatet till höger, till exempel **6 av 8 rätt**, och vinnaren i varje avdelning är guldfärgad. **Fortsätt bygga** öppnar utkastet i loppvyn, och **Kopiera** kopierar systemet som text. System som du sparat till ett sällskap finns också under sällskapets flik **Spel**.
+Under **System** i menyn finns **Mina system**. Välj omgång överst. Där ligger dina **utkast** och **sparade system**. Varje system visar avdelningarna med de hästar du valt, antal rader och kostnad. När omgången är rättad står resultatet till höger, till exempel **6 av 8 rätt**, och valda vinnare är guldfärgade. I sammanfattningen ser du vilka avdelningar som sprack, vem som vann där och hur många av spikarna som höll. Sammanfattningen visas när hela facit finns. **Fortsätt bygga** öppnar utkastet i loppvyn, och **Kopiera** kopierar systemet som text. System som du sparat till ett sällskap finns också under sällskapets flik **Spel**.
 
 #### Spela systemet på ATG
 
@@ -219,7 +219,7 @@ Badgen nollställs för ett sällskap när du öppnar det. Endast andras aktivit
 
 ### Resultatbanner
 
-När en omgång rättats där du eller någon i dina sällskap hade sparade system visas en banner högst upp på startsidan: **"🏆 Resultaten är rättade"** med varje systems antal rätt (bästa resultatet guldmarkeras). Klicka på ett system för att gå till sällskapets Spel-flik (eller Systemsidan för privata system). Bannern kan döljas med ✕ och visas i upp till en vecka efter speldagen.
+När en omgång rättats där du eller någon i dina sällskap hade sparade system visas en banner högst upp på startsidan: **"🏆 Resultaten är rättade"** med varje systems antal rätt (bästa resultatet guldmarkeras). Öppna **Vad avgjorde systemet?** för att se missade avdelningar, vinnare och om spikarna höll. Klicka på systemnamnet för att gå till rätt omgång på sällskapets Spel-flik (eller under Mina system för privata system). Bannern kan döljas med ✕ och visas i upp till en vecka efter speldagen.
 
 ### Notiser
 
@@ -252,7 +252,7 @@ Inne i ett sällskap finns flikarna **Forum**, **Anteckningar**, **Spel** och **
 
 **Spel**
 - **Bygg system** öppnar loppvyn för omgången. System du sparar där kan du dela med sällskapet.
-- Sällskapets **utkast** och **sparade system**. När resultaten är hämtade rättas systemen: resultatet står som **6 av 8 rätt** och vinnaren i varje avdelning är guldfärgad.
+- Sällskapets **utkast** och **sparade system**. När resultaten är hämtade rättas systemen: resultatet står som **6 av 8 rätt** och valda vinnare är guldfärgade. I sammanfattningen ser du vilka avdelningar som sprack, vem som vann där och hur många av spikarna som höll. Sammanfattningen visas när hela facit finns.
 - **Sällskapsligan** är en topplista över medlemmarnas systemträffar i alla rättade omgångar: antal omgångar, totala rätt, snitt och bästa omgång. Har du flera system i samma omgång räknas det bästa. De tre första har guld, silver och brons, och märket **Vann senast** visar vem som vann den senast rättade omgången.
 - Under **Insatser** registrerar du dina spel. Enklast är att trycka på **Jag spelade detta** på ett system. Då fylls insatsen (rader × radpris) i och kopplas till systemet. Du kan också fylla i **Spel**, **Avd**, **Häst** och **Insats** själv och trycka på **Lägg till insats**. När omgången är avgjord skriver du in utdelningen på dina egna insatser och trycker på **Spara**. **Ta bort** frågar först om du är säker.
 - **Visa avkastning per medlem** visar varje medlems insats, utdelning och avkastning över alla omgångar.

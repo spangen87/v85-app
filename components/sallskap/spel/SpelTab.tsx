@@ -6,8 +6,10 @@ import { SystemCard } from './SystemCard'
 import { BetsSection } from './BetsSection'
 import { LeagueTable } from './LeagueTable'
 import { EmptyState } from '@/components/ui'
-import { getGroupSystems, getWinnersForGame, type GroupLeague } from '@/lib/actions/systems'
+import { getGroupSystems, type GroupLeague } from '@/lib/actions/systems'
 import { getMyLoggedSystemIds } from '@/lib/actions/bets'
+import { getGameResultDetails } from '@/lib/actions/gameResultDetails'
+import type { GameResultDetails } from '@/lib/systemResult'
 import type { GameSystem } from '@/lib/types'
 
 interface SpelTabProps {
@@ -22,13 +24,13 @@ interface SpelTabProps {
 
 export function SpelTab({ groupId, gameId, gameType, initialSystems, league, currentUserId }: SpelTabProps) {
   const [systems, setSystems] = useState<GameSystem[] | null>(initialSystems)
-  const [winnersByRace, setWinnersByRace] = useState<Record<number, string>>({})
+  const [resultDetails, setResultDetails] = useState<GameResultDetails>({})
   const [loggedSystemIds, setLoggedSystemIds] = useState<Set<string>>(new Set())
   const [betsRefresh, setBetsRefresh] = useState(0)
 
   useEffect(() => {
     let cancelled = false
-    getWinnersForGame(gameId).then((w) => { if (!cancelled) setWinnersByRace(w) }).catch(() => {})
+    getGameResultDetails(gameId).then((results) => { if (!cancelled) setResultDetails(results) }).catch(() => {})
     return () => { cancelled = true }
   }, [gameId])
 
@@ -71,7 +73,7 @@ export function SpelTab({ groupId, gameId, gameType, initialSystems, league, cur
       system={system}
       currentUserId={currentUserId}
       onDeleted={handleDeleted}
-      winnersByRace={winnersByRace}
+      resultDetails={resultDetails}
       gameType={gameType}
       gameId={gameId}
       alreadyLogged={loggedSystemIds.has(system.id)}

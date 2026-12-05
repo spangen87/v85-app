@@ -1,6 +1,9 @@
 import { cache } from "react";
 import { createServiceClient } from "@/lib/supabase/server";
 import { getAuthUser } from "@/lib/supabase/guards";
+import { getGameResultDetails } from "@/lib/actions/gameResultDetails";
+import { explainSystemResult, type SystemResult } from "@/lib/systemResult";
+import type { SystemSelection } from "@/lib/types";
 
 /** Ett rättat system i den senaste avgjorda omgången */
 export interface GradedSystem {
@@ -12,6 +15,8 @@ export interface GradedSystem {
   is_own: boolean;
   group_id: string | null;
   group_name: string | null;
+  race_count: number;
+  result: SystemResult | null;
 }
 
 export interface GradedOutcome {
@@ -52,7 +57,7 @@ export const getLatestGradedOutcome = cache(async (): Promise<GradedOutcome | nu
 
   const { data: systems, error } = await db
     .from("game_systems")
-    .select("id, user_id, group_id, game_id, name, score, total_rows, games(id, date, track, game_type)")
+    .select("id, user_id, group_id, game_id, name, score, total_rows, selections, games(id, date, track, game_type)")
     .eq("is_graded", true)
     .eq("is_draft", false)
     .not("score", "is", null)
@@ -77,27 +82,31 @@ export const getLatestGradedOutcome = cache(async (): Promise<GradedOutcome | nu
   const usedGroupIds = Array.from(
     new Set(gameRows.map((r) => r.group_id as string | null).filter((g): g is string => g != null))
   );
-  const [{ data: profiles }, { data: groups }] = await Promise.all([
+  const [{ data: profiles }, { data: groups }, results] = await Promise.all([
     db.from("profiles").select("id, display_name").in("id", authorIds),
     usedGroupIds.length
       ? db.from("groups").select("id, name").in("id", usedGroupIds)
       : Promise.resolve({ data: [] as { id: string; name: string }[] }),
+    getGameResultDetails(game.id),
   ]);
   const authorName = new Map((profiles ?? []).map((p) => [p.id as string, p.display_name as string | null]));
   const groupName = new Map((groups ?? []).map((g) => [g.id as string, g.name as string]));
 
+  const raceCount = Object.keys(results).length;
   const graded: GradedSystem[] = gameRows
     .map((r) => ({
       id: r.id as string,
       name: r.name as string,
       score: r.score as number,
       total_rows: r.total_rows as number,
+      race_count: raceCount,
+      result: explainSystemResult((r.selections ?? []) as SystemSelection[], r.score as number, results),
       author_name: authorName.get(r.user_id as string) ?? "Okänd",
       is_own: r.user_id === user.id,
       group_id: (r.group_id as string | null) ?? null,
       group_name: r.group_id ? groupName.get(r.group_id as string) ?? null : null,
     }))
-    .sort((a, b) => b.score - a.score || (a.is_own ? -1 : 1));
+    .sort((a, b) => b.score - a.score || Number(b.is_own) - Number(a.is_own) || a.id.localeCompare(b.id));
 
   return {
     game: { id: game.id, date: game.date, track: game.track, game_type: game.game_type },

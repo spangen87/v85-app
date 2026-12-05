@@ -1,10 +1,12 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import Link from 'next/link'
 import { EmptyState, GameSelect } from '@/components/ui'
 import { SystemCard } from '@/components/sallskap/spel/SystemCard'
-import { getSystemsForUser, getWinnersForGame } from '@/lib/actions/systems'
+import { getSystemsForUser } from '@/lib/actions/systems'
+import { getGameResultDetails } from '@/lib/actions/gameResultDetails'
+import type { GameResultDetails } from '@/lib/systemResult'
 import type { GameSystem } from '@/lib/types'
 
 type Game = { id: string; date: string; track: string | null; game_type: string }
@@ -13,7 +15,7 @@ interface SystemsPageClientProps {
   games: Game[]
   initialGameId: string | null
   initialSystems: GameSystem[]
-  initialWinners: Record<number, string>
+  initialResults: GameResultDetails
   currentUserId: string
 }
 
@@ -21,29 +23,33 @@ export function SystemsPageClient({
   games,
   initialGameId,
   initialSystems,
-  initialWinners,
+  initialResults,
   currentUserId,
 }: SystemsPageClientProps) {
   const [selectedGameId, setSelectedGameId] = useState<string | null>(initialGameId)
   const [systems, setSystems] = useState<GameSystem[]>(initialSystems)
-  const [winners, setWinners] = useState<Record<number, string>>(initialWinners)
+  const [resultDetails, setResultDetails] = useState<GameResultDetails>(initialResults)
   const [loading, setLoading] = useState(false)
+  const gameRequest = useRef(0)
 
   async function handleGameChange(gameId: string) {
+    const request = ++gameRequest.current
     setSelectedGameId(gameId)
     setLoading(true)
     try {
-      const [newSystems, newWinners] = await Promise.all([
+      const [newSystems, newResults] = await Promise.all([
         getSystemsForUser(gameId),
-        getWinnersForGame(gameId),
+        getGameResultDetails(gameId),
       ])
+      if (request !== gameRequest.current) return
       setSystems(newSystems)
-      setWinners(newWinners)
+      setResultDetails(newResults)
     } catch {
+      if (request !== gameRequest.current) return
       setSystems([])
-      setWinners({})
+      setResultDetails({})
     } finally {
-      setLoading(false)
+      if (request === gameRequest.current) setLoading(false)
     }
   }
 
@@ -71,7 +77,7 @@ export function SystemsPageClient({
       system={system}
       currentUserId={currentUserId}
       onDeleted={handleDeleted}
-      winnersByRace={winners}
+      resultDetails={resultDetails}
       gameType={gameType}
       gameId={selectedGameId}
     />

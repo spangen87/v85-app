@@ -1,8 +1,9 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getAuthUser } from '@/lib/supabase/guards'
-import { getSystemsForUser, getWinnersForGame } from '@/lib/actions/systems'
+import { getSystemsForUser } from '@/lib/actions/systems'
 import Link from 'next/link'
+import { getGameResultDetails } from '@/lib/actions/gameResultDetails'
 import { SystemsPageClient } from '@/components/SystemsPageClient'
 import { EmptyState, PageHeader } from '@/components/ui'
 
@@ -45,9 +46,9 @@ export default async function SystemPage({
     ? params.game
     : games[0].id
 
-  const [systems, winners] = await Promise.all([
+  const [systems, results] = await Promise.all([
     getSystemsForUser(selectedId),
-    getWinnersForGame(selectedId),
+    getGameResultDetails(selectedId),
   ])
 
   return (
@@ -57,7 +58,7 @@ export default async function SystemPage({
         games={games}
         initialGameId={selectedId}
         initialSystems={systems}
-        initialWinners={winners}
+        initialResults={results}
         currentUserId={user.id}
       />
     </main>
