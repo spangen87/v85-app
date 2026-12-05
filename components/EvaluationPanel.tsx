@@ -72,14 +72,14 @@ function BadgeCard({ races, stats }: { races: number; stats: BadgeStat[] }) {
       <p className="ta-text">
         {`Underlag: ${races} avgjorda avdelningar. `}
         Streck och Chans är snittet för hästarna med märket, alltså hur ofta de borde ha vunnit. Vann är hur ofta de gjorde det.
-        Odds och streck är från senaste hämtningen före start.
+        Beräkningen använder sparade odds, streck och Grund.
         {small ? ` * Färre än ${SMALL_SAMPLE} hästar, så siffran är osäker.` : ""}
       </p>
     </section>
   );
 }
 
-/** Toppvalen för CS och Grund sida vid sida. */
+/** Toppvalen för Chans och Grund sida vid sida. */
 function AccuracyCard({ overall }: { overall: Overall }) {
   const hasGrund = overall.fundamental_races_evaluated > 0;
   const pct = (v: number) => fmtPct(v, 0);
@@ -90,7 +90,7 @@ function AccuracyCard({ overall }: { overall: Overall }) {
         <thead>
           <tr>
             <th className="ta-left" style={{ background: "transparent", paddingLeft: 0 }}><span className="sr-only">Mått</span></th>
-            <th style={{ background: "transparent" }}><Term term="cs">CS</Term></th>
+            <th style={{ background: "transparent" }}><Term term="chans">Chans</Term></th>
             {hasGrund && <th style={{ background: "transparent" }}><Term term="grund">Grund</Term></th>}
           </tr>
         </thead>
@@ -135,7 +135,7 @@ function GameRow({ game, first }: { game: GameEval; first: boolean }) {
               <tr>
                 <th className="ta-left">Avd</th>
                 <th className="ta-left">Vinnare</th>
-                <th className="ta-left">Toppval (<Term term="cs">CS</Term>)</th>
+                <th className="ta-left">Toppval (<Term term="chans">Chans</Term>)</th>
                 <th>Utfall</th>
               </tr>
             </thead>

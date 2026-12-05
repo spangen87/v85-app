@@ -25,20 +25,19 @@ export default async function EvaluationPage() {
     .order("date", { ascending: false })
     .limit(100);
 
-  // Alla startande i lopp med formscore (även de som galopperat) — sidvis,
+  // Alla startande (även de som galopperat) — sidvis,
   // Supabase returnerar högst 1 000 rader per anrop
   const rows: (EvalStarterRow & BadgeStarterRow)[] = [];
   for (let from = 0; ; from += 1000) {
     const { data: page } = await supabase
       .from("starters")
       .select(`
-        race_id, start_number, formscore, fundamental_p, finish_position,
+        race_id, start_number, fundamental_p, finish_position,
         odds, bet_distribution, earnings_total, starts_total, last_5_results,
         shoes_reported, shoes_front, shoes_back, shoes_front_changed, shoes_back_changed,
-        races ( race_number, game_id, games ( id, date, game_type, track ) ),
+        races ( race_number, game_id, start_time, games ( id, date, game_type, track ) ),
         horses ( name )
       `)
-      .not("formscore", "is", null)
       .order("race_id")
       .order("start_number")
       .range(from, from + 999);
@@ -63,8 +62,24 @@ export default async function EvaluationPage() {
     if (!page || page.length < 1000) break;
   }
 
-  const { overall, games } = computeEvaluation(rows);
-  const badges = computeBadgeStats(rows);
+  // En tidsstämpel per omgång, utan att ladda samtliga ögonblicksbilder.
+  // Om migrationen saknas, används den försiktiga vikten för okänd tid.
+  const gameIds = [...new Set(rows.flatMap((s) =>
+    s.finish_position === 1 && s.races ? [s.races.game_id] : []
+  ))];
+  const fetchedAt = new Map<string, string>();
+  for (let from = 0; from < gameIds.length; from += 500) {
+    const { data, error } = await supabase.rpc("latest_odds_fetches", { game_ids: gameIds.slice(from, from + 500) });
+    if (error) {
+      console.warn("latest_odds_fetches:", error.message);
+      break;
+    }
+    for (const row of (data ?? []) as { game_id: string; captured_at: string }[]) {
+      fetchedAt.set(row.game_id, row.captured_at);
+    }
+  }
+  const { overall, games } = computeEvaluation(rows, fetchedAt);
+  const badges = computeBadgeStats(rows, fetchedAt);
 
   const racesWithResultsByGame = new Map<string, Set<string>>();
   for (const row of (resultedRacesData ?? []) as unknown as { race_id: string; races: { game_id: string } | null }[]) {

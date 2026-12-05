@@ -7,7 +7,6 @@ import { RowBadges } from "./RowBadges";
 import { FormStrip } from "./FormStrip";
 import { StartNumber, type NumberState } from "./StartNumber";
 import { Term } from "./Term";
-import { ValueDelta } from "./ValueDelta";
 import { cx } from "./cx";
 
 export function HorseList({ children, sortLabel = "Chans" }: { children: ReactNode; sortLabel?: string }) {
@@ -26,12 +25,12 @@ export function HorseList({ children, sortLabel = "Chans" }: { children: ReactNo
 }
 
 export function HorseRow({
-  number, name, driver, chans, streck, odds, form, badges = [], signalScore = 0, valueDelta = null, isValue = false,
+  number, name, driver, chans, streck, odds, form, badges = [], signalScore = 0,
   state = "idle", onToggleSystem, onOpen, noteCount = 0, dimmed = false, race,
 }: {
   number: number; name: string; driver: string;
   chans: number | null; streck: number | null; odds: number | null; form: string[];
-  badges?: RowBadge[]; signalScore?: number; valueDelta?: number | null; isValue?: boolean;
+  badges?: RowBadge[]; signalScore?: number;
   state?: NumberState; onToggleSystem?: () => void; onOpen?: () => void; noteCount?: number; dimmed?: boolean;
   /** Avdelningen — visas när listan blandar avdelningar (fliken Alla) */
   race?: number;
@@ -49,7 +48,6 @@ export function HorseRow({
       </span>
       <span className="ta-row-side">
         <span className="ta-row-chans">
-          {isValue && valueDelta != null && <ValueDelta delta={valueDelta} highlight />}
           <span className="ta-row-chans-val">{fmtPct(chans)}</span>
         </span>
         <span className="ta-row-sub">

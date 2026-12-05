@@ -13,8 +13,7 @@
  * inga odds (noOdds), före V-poolen inte heller streck (grundOnly). Varje
  * läge har egna vikter. Strukna hästar får alltid 0.
  *
- * Påverkar inte Chans i loppvyn (lib/probability.ts) — används av
- * systemoptimeraren (lib/optimizer.ts).
+ * Appen använder samma chans i loppvyn, utvärderingen och systemoptimeraren.
  */
 import modelJson from "@/lib/data/calibrated-model.json";
 import { computeFundamentalMapForRows, scratchedMask, type FundamentalResult } from "./fundamental";
@@ -146,7 +145,8 @@ export function signalLogs(field: CalibratedInput[], floor = CALIBRATED_FLOOR): 
  */
 export function computeCalibratedChance(
   field: CalibratedInput[],
-  model: CalibratedModel = CALIBRATED_MODEL
+  model: CalibratedModel = CALIBRATED_MODEL,
+  oddsWeight = 1,
 ): CalibratedResult {
   if (field.length === 0) return { mode: null, p: [] };
   const activeIdx = field.map((h, i) => (h.scratched ? -1 : i)).filter((i) => i >= 0);
@@ -160,7 +160,15 @@ export function computeCalibratedChance(
     activeIdx.forEach((i) => (p[i] = 1 / active.length));
     return { mode: null, p };
   }
-  const w = model.modes[mode];
+  const trained = model.modes[mode];
+  const withoutOdds = mode === "full" ? model.modes.noOdds : mode === "noGrund" ? model.modes.streckOnly : null;
+  // Dämpa tidiga odds när streck finns som alternativ. I odds-only/odds+Grund
+  // behåller vi de skattade vikterna: tidigt streck finns inte att falla tillbaka på.
+  const w = withoutOdds ? {
+    streck: withoutOdds.streck + oddsWeight * (trained.streck - withoutOdds.streck),
+    odds: trained.odds * oddsWeight,
+    grund: withoutOdds.grund + oddsWeight * (trained.grund - withoutOdds.grund),
+  } : trained;
   const tau = model.temperature ?? 1;
   const u = active.map((_, j) => tau * (w.streck * logs.streck[j] + w.odds * logs.odds[j] + w.grund * logs.grund[j]));
   const max = Math.max(...u);
@@ -170,21 +178,47 @@ export function computeCalibratedChance(
   return { mode, p };
 }
 
-export interface CalibratedForRaceOptions {
-  model?: CalibratedModel;
-  /** Redan beräknad Grundchans (t.ex. RaceMaps.fundamental) — annars räknas den här */
-  fundamental?: Record<number, FundamentalResult>;
+export interface ChanceTiming {
+  startTime?: string | null;
+  oddsFetchedAt?: string | null;
 }
 
 /**
- * Kalibrerad chans per startnummer för en avdelning i appen. Grundchans och
- * strukna hästar räknas på samma sätt som i loppvyn (lib/raceView.ts).
+ * Provisorisk policy, inte nya skattade vikter. Full vikt för odds hämtade
+ * högst 30 min före start, 25 % av slutoddsens vikt från 6 timmar före start
+ * och vid okänd tid. Mät mot nya ögonblicksbilder före bred lansering.
  */
-export function calibratedForRace(race: Race, opts: CalibratedForRaceOptions = {}): Record<number, number> {
+export function oddsWeightForTiming({ startTime, oddsFetchedAt }: ChanceTiming): number {
+  const start = Date.parse(startTime ?? "");
+  const fetched = Date.parse(oddsFetchedAt ?? "");
+  const minutes = (start - fetched) / 60_000;
+  if (!Number.isFinite(minutes) || minutes < 0) return 0.25;
+  return 0.25 + 0.75 * Math.max(0, Math.min(1, (360 - minutes) / 330));
+}
+
+/** Appens gemensamma Chans; den rena träningsfunktionen behåller gamla vikter som standard. */
+export function appChanceForField(
+  field: CalibratedInput[], timing: ChanceTiming = {}, model: CalibratedModel = CALIBRATED_MODEL,
+): CalibratedResult {
+  // Använd inte en halv Grundchans-fördelning: en häst ska inte straffas
+  // med log-golvet enbart för att dess sparade Grund saknas.
+  const completeGrund = field.every((h) => h.scratched || positive(h.grund));
+  const inputs = completeGrund ? field : field.map((h) => ({ ...h, grund: null }));
+  return computeCalibratedChance(inputs, model, oddsWeightForTiming(timing));
+}
+
+export interface CalibratedForRaceOptions {
+  model?: CalibratedModel;
+  fundamental?: Record<number, FundamentalResult>;
+  oddsFetchedAt?: string | null;
+}
+
+/** Samma adapter för loppvyn och optimeraren. */
+export function chanceDataForRace(race: Race, opts: CalibratedForRaceOptions = {}) {
   const mask = scratchedMask(race.starters);
   const raceDate = race.start_time?.slice(0, 10) ?? new Date().toISOString().slice(0, 10);
   const fundamental = opts.fundamental ?? computeFundamentalMapForRows(race, raceDate, race.starters);
-  const { p } = computeCalibratedChance(
+  const { p, mode } = appChanceForField(
     race.starters.map((s, i) => ({
       start_number: s.start_number,
       streck: s.bet_distribution,
@@ -192,7 +226,13 @@ export function calibratedForRace(race: Race, opts: CalibratedForRaceOptions = {
       grund: fundamental[s.start_number]?.p ?? null,
       scratched: mask[i],
     })),
-    opts.model
+    { startTime: race.start_time, oddsFetchedAt: opts.oddsFetchedAt },
+    opts.model,
   );
+  return { p, mode, mask, fundamental };
+}
+
+export function calibratedForRace(race: Race, opts: CalibratedForRaceOptions = {}): Record<number, number> {
+  const { p } = chanceDataForRace(race, opts);
   return Object.fromEntries(race.starters.map((s, i) => [s.start_number, p[i]]));
 }

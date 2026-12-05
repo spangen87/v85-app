@@ -12,7 +12,7 @@ import { fmtClock, fmtStartMethod } from "@/lib/format";
 import { usePref } from "@/lib/usePref";
 import {
   activeFilterCount, ALL_RACES, buildRowModels, computeRaceMaps, EMPTY_FILTERS, filterRows, parseHastParam, QUICK_FILTERS,
-  quickFilterCounts, raceLacksMarket, raceTabsInfo, ROUND_LIST_CAP, rowKey, skrallbudKeys, SORT_KEYS, SORT_LABELS, sortRows,
+  quickFilterCounts, raceLacksChance, raceTabsInfo, ROUND_LIST_CAP, rowKey, skrallbudKeys, SORT_KEYS, SORT_LABELS, sortRows,
   toggleQuickFilter,
   type Filters, type RaceMaps, type RowModel,
 } from "@/lib/raceView";
@@ -23,9 +23,10 @@ const VIEWS = ["lista", "tabell"] as const;
 
 export function RaceList({
   races, activeRaceNumber, onSelectRace, userGroups, currentUserId, systemSelections, canSelect, onToggleHorse,
-  trackConfig = null, noteCounts = {}, initialDetail = null,
+  trackConfig = null, noteCounts = {}, initialDetail = null, oddsFetchedAt = null,
 }: {
   races: Race[];
+  oddsFetchedAt?: string | null;
   activeRaceNumber: number;
   onSelectRace: (n: number) => void;
   userGroups: Group[];
@@ -70,7 +71,7 @@ export function RaceList({
 
   const race = isAll ? null : races.find((r) => r.race_number === activeRaceNumber) ?? races[0];
   // Fältrelativa mått per avdelning — räknas en gång per omgång, så flikbyten är gratis
-  const mapsByRace = useMemo(() => new Map<number, RaceMaps>(races.map((r) => [r.race_number, computeRaceMaps(r)])), [races]);
+  const mapsByRace = useMemo(() => new Map<number, RaceMaps>(races.map((r) => [r.race_number, computeRaceMaps(r, oddsFetchedAt)])), [races, oddsFetchedAt]);
   const selectedByRace = useMemo(() => new Map<number, Set<number>>(
     systemSelections.map((s) => [s.race_number, new Set(s.horses.map((h) => h.start_number))])
   ), [systemSelections]);
@@ -164,8 +165,8 @@ export function RaceList({
         </p>
       )}
 
-      {raceLacksMarket(allRows) && (
-        <p className="ta-banner" style={{ margin: 0 }}>Streck och odds saknas än. Hämta om omgången när spelet har öppnat.</p>
+      {raceLacksChance(allRows) && (
+        <p className="ta-banner" style={{ margin: 0 }}>Det finns inte tillräckligt med data för att visa Chans än.</p>
       )}
 
       {allRows.length === 0 ? (
@@ -192,8 +193,6 @@ export function RaceList({
               form={r.form}
               badges={r.badges}
               signalScore={r.edgeScore}
-              valueDelta={r.valueDelta}
-              isValue={r.isValue}
               state={r.numberState}
               dimmed={r.scratched}
               onToggleSystem={onToggle(r)}

@@ -19,8 +19,8 @@
  * görs som dynamisk programmering över (rader, spikar) — exakt och snabb
  * eftersom antalet rader begränsas av budgeten.
  */
-import { CALIBRATED_MODEL, calibratedForRace, type CalibratedModel, type CoverageCalibration } from "./calibrated";
-import { scratchedMask, type FundamentalResult } from "./fundamental";
+import { CALIBRATED_MODEL, chanceDataForRace, type CalibratedModel, type CoverageCalibration } from "./calibrated";
+import { type FundamentalResult } from "./fundamental";
 import type { Race } from "./raceTypes";
 import type { SystemSelection } from "./types";
 
@@ -51,6 +51,8 @@ export interface OptimizerHorse {
 
 export interface OptimizerRace {
   race_number: number;
+  /** Appens fält saknar Chans om inga signaler alls finns. */
+  hasChance?: boolean;
   horses: OptimizerHorse[];
 }
 
@@ -539,6 +541,7 @@ export function proposeSystems(input: Omit<OptimizeInput, "lambda">): SystemProp
 
 export interface FromRacesOptions {
   model?: CalibratedModel;
+  oddsFetchedAt?: string | null;
   /** Redan beräknad Grundchans per avdelning (race_number → karta) */
   fundamental?: Record<number, Record<number, FundamentalResult>>;
 }
@@ -546,15 +549,15 @@ export interface FromRacesOptions {
 /** Appens avdelningar → optimerarens indata (kalibrerad chans, streck som andel) */
 export function optimizerRacesFromRaces(races: Race[], opts: FromRacesOptions = {}): OptimizerRace[] {
   return races.map((race) => {
-    const chance = calibratedForRace(race, { model: opts.model, fundamental: opts.fundamental?.[race.race_number] });
-    const mask = scratchedMask(race.starters);
+    const { p, mode, mask } = chanceDataForRace(race, { model: opts.model, oddsFetchedAt: opts.oddsFetchedAt, fundamental: opts.fundamental?.[race.race_number] });
     return {
       race_number: race.race_number,
+      hasChance: mode != null,
       horses: race.starters.map((s, i) => ({
         start_number: s.start_number,
         horse_id: s.horse_id,
         horse_name: s.horses?.name ?? "",
-        chance: mask[i] ? 0 : chance[s.start_number] ?? 0,
+        chance: mode == null ? 0 : p[i],
         streck: s.bet_distribution != null && s.bet_distribution > 0 ? s.bet_distribution / 100 : null,
         scratched: mask[i],
       })),

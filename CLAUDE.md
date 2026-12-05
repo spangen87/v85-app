@@ -160,8 +160,8 @@ lib/
   badgeStats.ts             # Märkenas facit för utvärderingssidan (computeBadgeStats)
   autoFetch.ts              # Regler för schemalagd hämtning (refreshDue, defaultGameId, stockholmDate)
   gameFetch.ts              # fetchAndStoreGame: omgång från ATG → databasen (knapp + cron)
-  probability.ts            # Kalibrerad vinstsannolikhet (50% streck + 50% odds, BLEND_ALPHA) — Chans i loppvyn
-  calibrated.ts             # Kalibrerad chans för optimeraren: softmax(a·log streck + b·log oddsP + c·log grund), läge per lopp
+  probability.ts            # Tidigare 50/50-blandning, jämförelse vid modellutvärdering
+  calibrated.ts             # Gemensam Chans för loppvy och optimerare: softmax(a·log streck + b·log oddsP + c·log grund), läge per lopp
   optimizer.ts              # Systemoptimerare: systemMetrics, optimizeSystem, proposeSystems (rena funktioner)
                             # adjustCoverage: logit(c′)=α+β·logit(c), kalibrerar visad täckning (coverage i modellfilen)
   oddsSnapshots.ts          # Ögonblicksbilder av odds/streck vid hämtning (fel stoppar aldrig hämtningen)
@@ -169,7 +169,7 @@ lib/
   atgFile.ts                # ATG-fil (.xml) för filinlämning: kupong per system, CRC-16/ARC i filnamnet
   systems.ts                # gradeSystemsForGame (rättar system, returnerar notifierbara sällskap)
   results.ts                # fetchAndStoreResults (resultat → starters, rättning, notis) — knapp + cron
-  evaluation.ts             # computeEvaluation: toppval per omgång (CS + Grundchans)
+  evaluation.ts             # computeEvaluation: toppval per omgång (Chans + Grundchans)
   fundamental/              # Grundchans (odds-fri conditional logit)
     features.ts             # 33 faktorer, hastighetssiffra (banpar)
     model.ts                # standardisering, softmax, förklaringar (topReasons), Oense
@@ -237,8 +237,7 @@ mot faktiska resultat med `npm run backtest` (scripts/backtest-weights.ts;
 kronologisk split, lokal sökning). Omkalibrerade 2026-11-07 (#69, 484 lopp):
 vinstprocent, tid, distans, odds, spår, kuskform och galopprisk har vikt 0
 men beräknas fortfarande. Rapport: `docs/superpowers/reports/2026-11-07-cs-omkalibrering.md`.
-Häst markeras som "Värde" om CS > 55 och kalibrerad chans > streckning.
-CS rankar fältet; den kalibrerade sannolikheten (se nedan) är värdemåttet.
+CS finns kvar i lagring och adminverktyg, men visas inte i loppvyn eller i utvärderingen.
 
 ### Grundchans (odds-fri) – `lib/fundamental/`
 Conditional logit (Bolton & Chapman 1986, Benter 1994) på 33 faktorer som
@@ -249,20 +248,17 @@ odds/streck (bara för att känna igen strukna hästar). Hastighetssiffra =
 skriva om test-pseudo-R² < 0,19). Loppvyn räknar live; `starters.fundamental_p`
 sparas vid hämtning/omräkning för utvärderingssidan. Bakgrund: issue #93.
 
-### Kalibrerad vinstsannolikhet – `lib/probability.ts → computeWinProbabilities()`
-Blandning `p = α·streck_norm + (1−α)·odds_norm` med `BLEND_ALPHA = 0.5`,
-normaliserad så fältet summerar till 1. Backtest mot 221 lopp (2026-06-13) gav
-lägst log-loss vid α≈0.5 (1.58 mot 1.62 för rent streck/odds). Faller tillbaka
-på enbart streck (innan pool öppnat: enbart odds). Beräknas i `lib/raceView.ts` (strukna hästar
-exkluderas) och visas som Chans; Värde = chans − streck.
-
-### Kalibrerad chans (optimeraren) – `lib/calibrated.ts → computeCalibratedChance()`
-Benters tvåsteg: `p_i = softmax(a·log streck_i + b·log oddsP_i + c·log grund_i)`, där varje
-signal normaliseras inom fältet och golvas (0,001). Läget väljs per lopp efter vilka data som
-finns (`full`, `noOdds` före vinnarpoolen, `grundOnly` före V-poolen m.fl.), med egna vikter
-per läge i `lib/data/calibrated-model.json` (full ≈ 0,18/0,85/0,09). Skattas med
-`npm run fit-calibrated` (kronologiskt, framåtrullande Grundchans). `calibratedForRace(race)`
-räknar strukna hästar och Grundchans som loppvyn. Påverkar inte Chans i loppvyn.
+### Gemensam Chans – `lib/calibrated.ts`
+`appChanceForField` använder grundmodellen `p_i = softmax(a·log streck_i +
+b·log oddsP_i + c·log grund_i)`. Tillgängliga signaler väljer modelläge.
+Odds hämtade upp till 30 minuter före start får modellens ordinarie vikt.
+När streck finns interpoleras vikterna mot modellen utan odds för äldre
+hämtningar. Okänd hämtningstid behandlas försiktigt. Regeln är provisorisk
+och valideras med `scripts/validate-app-chance.ts`.
+`chanceDataForRace` byggs av samma data för loppvyn och optimeraren;
+utvärderingen använder sparad Grund och tidsstämpeln från migration v18.
+Värde = Chans minus streck, utan färgat märke. `lib/probability.ts` finns
+kvar som tidigare 50/50-baslinje vid jämförelser.
 
 ### Systemoptimerare – `lib/optimizer.ts`
 `systemMetrics` ger P(alla rätt) (`p8`), P(alla utom en) (`p7`), värdeindex
@@ -277,19 +273,19 @@ så de visade måtten justeras med `adjustCoverage` (logit(c′) = α + β·logi
 modellfilen, skattad med `backtest-optimizer --write-coverage`, knuten till vikterna via
 `weights_version` — ett test larmar efter `fit-calibrated --write` tills den skattats om).
 Valet av system påverkas inte (`calibrateObjective` är av; gav ingen förbättring i backtesten).
-Appen skickar `APP_COVERAGE_CALIBRATION`; utan den är funktionerna ren matematik (testerna).
+Tidigare täckningskalibrering är sparad för historisk jämförelse; appen använder den inte med den nya tidsberoende Chans.
 Backtest: `docs/superpowers/reports/2026-10-04-backtest-optimerare.md`.
 
 ### Tabellvyn – `components/RaceTable.tsx`
 Loppvyn växlar mellan Lista (hästrader) och Tabell. Tabellen visar Häst, Chans, Streck,
 Odds, Värde, Grund och Märke (från md även Senaste 5); "Visa alla kolumner" lägger till
-CS, Distans, Spår och Resultat. Rader, sortering och filter kommer från `lib/raceView.ts`
+Distans, Spår och Resultat. Rader, sortering och filter kommer från `lib/raceView.ts`
 (samma för lista, tabell och detaljvy). Kolumnrubrikerna är `<Term>` från ordlistan.
 
 ### Hela omgången – fliken Alla i `components/RaceList.tsx`
 `RaceTabs` med `allTab` lägger fliken **Alla** först (`ALL_RACES` = 0 som aktiv avdelning). Den listar
 alla avdelningars rader (`RowModel.raceNumber`) med samma sortering och filter; utan filter visas
-topp `ROUND_LIST_CAP` (20). Snabbknapparna Skrällbud/Värde/Signal/Överspelad är `toggleQuickFilter` (ett märke åt
+topp `ROUND_LIST_CAP` (20). Snabbknapparna Skrällbud/Signal/Överspelad är `toggleQuickFilter` (ett märke åt
 gången) och räknas med `quickFilterCounts`. Designen: ritytan "Hela omgången" i nyckelvyerna.
 
 ### Skrällkandidat – `lib/skrall.ts → computeSkrallSignals()`
@@ -318,8 +314,8 @@ Varningsmärke: streck ≥ 20 % och Chans ≤ 0,8 × streck (`OVERPLAYED`). 229 
 En rad kan ha flera märken (`RowModel.badges`, `components/ui/RowBadges.tsx`).
 
 ### Märkenas facit – `lib/badgeStats.ts → computeBadgeStats()`
-Utvärderingssidan räknar för varje märke (Favoriten, Överspelad, Skor på, Skräll, Skrällbud,
-Signal, Värde) antal hästar, snittstreck, snitt-Chans och hur ofta de vann, på alla avgjorda
+Utvärderingssidan räknar för varje märke (Favoriten, Överspelad, Skor på, Skräll, Skrällbud
+och Signal) antal hästar, snittstreck, snitt-Chans och hur ofta de vann, på alla avgjorda
 lopp i databasen med samma regler som loppvyn. Räknas vid sidladdning, inga lagrade siffror.
 
 ### Schemalagd hämtning – `app/api/cron/games`, `lib/autoFetch.ts`, `lib/gameFetch.ts`

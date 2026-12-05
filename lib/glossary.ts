@@ -2,7 +2,7 @@
  * Ordlistan — enda källan för förklaringar i appen. Samma texter står under
  * "## 10. Ordlista" i MANUAL.md; ändra båda samtidigt. `anchor` är rubrikens id.
  */
-export type TermId = "chans" | "streck" | "odds" | "varde" | "grund" | "cs" | "skrall" | "skrallbud" | "signal" | "overspelad" | "skorpa" | "oense" | "form" | "spar" | "vardeindex";
+export type TermId = "chans" | "streck" | "odds" | "varde" | "grund" | "skrall" | "skrallbud" | "signal" | "overspelad" | "skorpa" | "oense" | "form" | "spar" | "vardeindex";
 
 export interface GlossaryEntry {
   title: string;
@@ -17,8 +17,8 @@ const NB = " ";
 export const GLOSSARY: Record<TermId, GlossaryEntry> = {
   chans: {
     title: "Chans",
-    what: `Hästens vinstchans enligt spelmarknaden. Alla hästar i loppet blir tillsammans 100${NB}%.`,
-    how: "Hälften streck och hälften vinnarodds, omräknat till procent. Testat mot 221 lopp med facit: träffar bättre än streck eller odds var för sig.",
+    what: `Appens uppskattning av hästens vinstchans. Alla hästar i loppet blir tillsammans 100${NB}%.`,
+    how: "Bygger på streck, vinnarodds och Grund när de finns. När streck finns väger odds hämtade nära start tyngre än tidiga odds. Samma beräkning används i systemförslagen.",
     anchor: "chans",
   },
   streck: {
@@ -33,9 +33,8 @@ export const GLOSSARY: Record<TermId, GlossaryEntry> = {
   },
   varde: {
     title: "Värde",
-    what: "Chans minus streck, i procentenheter. Plus betyder att hästen vinner oftare än strecket säger, så en rätt rad delar potten med färre.",
-    how: "Grön markering när värdet är plus och CS är över 55.",
-    note: "Minus är inget fel, bara en häst som många andra också har spelat.",
+    what: "Chans minus streck, i procentenheter. Plus betyder att appens uppskattning är högre än strecket.",
+    note: "Skillnaden är ingen prognos för avkastning.",
     anchor: "värde",
   },
   grund: {
@@ -44,12 +43,6 @@ export const GLOSSARY: Record<TermId, GlossaryEntry> = {
     how: "Statistisk modell tränad på ett år av svenska V-lopp, 33 faktorer.",
     note: "En andra åsikt, ingen spelsignal. När Grund och streck är oense har strecket oftast haft rätt.",
     anchor: "grund",
-  },
-  cs: {
-    title: "CS",
-    what: "Rankning av fältet från 0 till 100. Högst CS står överst när du sorterar på CS.",
-    how: `Streck 85${NB}%, form 5${NB}%, jämnhet 5${NB}% och klass (intjänat per start) 5${NB}%.`,
-    anchor: "cs",
   },
   skrall: {
     title: "Skräll",
@@ -74,7 +67,7 @@ export const GLOSSARY: Record<TermId, GlossaryEntry> = {
   },
   overspelad: {
     title: "Överspelad",
-    what: "Högt streckad häst där chansen ligger klart under strecket. Spelarna har lagt mer på hästen än vinnaroddsen motiverar.",
+    what: "Högt streckad häst där chansen ligger klart under strecket. Spelarna tror mer på hästen än appens uppskattning visar.",
     how: `Streck minst 20${NB}% och chans högst 0,8 gånger strecket.`,
     note: `I 484 lopp med facit hade sådana hästar i snitt 36${NB}% streck men vann 22${NB}% av gångerna. En varning när du funderar på en spik, inget förbud.`,
     anchor: "överspelad",

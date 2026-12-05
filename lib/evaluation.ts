@@ -1,7 +1,9 @@
 /**
- * Utvärderingsmått: hur ofta CS:s respektive Grundchans toppval vinner.
+ * Utvärderingsmått: hur ofta Chans respektive Grundchans toppval vinner.
  * Räknas på alla startande (även hästar som galopperat) i lopp med vinnare.
  */
+
+import { evaluationChance, type EvaluationChanceRow, type OddsFetchTimes } from "./evaluationChance";
 
 export interface Overall {
   games_evaluated: number;
@@ -13,15 +15,13 @@ export interface Overall {
   fundamental_top_3_coverage_rate: number;
 }
 
-export interface EvalStarterRow {
+export interface EvalStarterRow extends EvaluationChanceRow {
   race_id: string;
-  start_number: number;
-  formscore: number | null;
-  fundamental_p: number | null;
   finish_position: number | null;
   races: {
     race_number: number;
     game_id: string;
+    start_time: string | null;
     games: {
       id: string;
       date: string;
@@ -51,7 +51,7 @@ export interface GameEval {
   races: RaceEval[];
 }
 
-export function computeEvaluation(rows: EvalStarterRow[]): { overall: Overall; games: GameEval[] } {
+export function computeEvaluation(rows: EvalStarterRow[], fetchedAt?: OddsFetchTimes): { overall: Overall; games: GameEval[] } {
   const byRace = new Map<string, EvalStarterRow[]>();
   for (const row of rows) {
     const key = row.race_id;
@@ -92,14 +92,18 @@ export function computeEvaluation(rows: EvalStarterRow[]): { overall: Overall; g
     let gameTop3 = 0;
 
     for (const [, starters] of races) {
-      const winner = starters.find((s) => s.finish_position === 1);
-      if (!winner) continue;
+      const winners = starters.filter((s) => s.finish_position === 1);
+      if (winners.length !== 1) continue;
+      const winner = winners[0];
 
-      const ranked = [...starters]
-        .filter((s) => s.formscore != null)
-        .sort((a, b) => (b.formscore ?? 0) - (a.formscore ?? 0));
+      const { p, mode, mask } = evaluationChance(starters, fetchedAt);
+      if (mode == null || mask[starters.indexOf(winner)]) continue;
+      const ranked = starters.map((s, i) => ({ s, p: p[i], scratched: mask[i] }))
+        .filter((x) => !x.scratched)
+        .sort((a, b) => b.p - a.p || a.s.start_number - b.s.start_number)
+        .map((x) => x.s);
 
-      if (ranked.length === 0) continue;
+      if (ranked.length < 2) continue;
 
       const topPick = ranked[0];
       const top3 = ranked.slice(0, 3).map((s) => s.start_number);
@@ -109,8 +113,8 @@ export function computeEvaluation(rows: EvalStarterRow[]): { overall: Overall; g
 
       // Grundchans: rangordna bland hästar med sparat värde (strukna saknar
       // värde); kräver att vinnaren har ett värde och minst två hästar har det
-      const withGrund = starters.filter((s) => s.fundamental_p != null);
-      if (winner.fundamental_p != null && withGrund.length >= 2) {
+      const withGrund = ranked.filter((s) => (s.fundamental_p ?? 0) > 0);
+      if ((winner.fundamental_p ?? 0) > 0 && withGrund.length === ranked.length) {
         const byGrund = [...withGrund].sort((a, b) => (b.fundamental_p ?? 0) - (a.fundamental_p ?? 0));
         fundamentalRaces++;
         if (byGrund[0].start_number === winner.start_number) fundamentalTopWins++;
