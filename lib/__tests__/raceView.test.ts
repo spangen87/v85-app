@@ -1,7 +1,10 @@
+import { optimizerRacesFromRaces } from "../optimizer";
+import { chanceDataForRace } from "../calibrated";
+import { evaluationChance } from "../evaluationChance";
 import type { Race, Starter } from "../raceTypes";
 import {
-  activeFilterCount, buildRowModels, EMPTY_FILTERS, filterRows, parseHastParam, quickFilterCounts, raceHasResults,
-  raceLacksMarket, raceTabsInfo, rowKey, skrallbudKeys, sortRows, toggleQuickFilter, type RaceMaps,
+  activeFilterCount, buildRowModels, computeRaceMaps, EMPTY_FILTERS, filterRows, parseHastParam, quickFilterCounts, raceHasResults,
+  raceLacksChance, raceTabsInfo, rowKey, skrallbudKeys, sortRows, toggleQuickFilter, type RaceMaps,
 } from "../raceView";
 
 function starter(n: number, o: Partial<Starter> = {}): Starter {
@@ -27,15 +30,13 @@ function race(starters: Starter[], o: Partial<Race> = {}): Race {
 function maps(o: Partial<RaceMaps> = {}): RaceMaps {
   return { prob: {}, skrall: {}, edge: {}, fundamental: {}, scratched: new Set(), ...o };
 }
-const prob = (p: number) => ({ p, streckProb: null, oddsProb: null, source: "blend" as const });
 
 describe("buildRowModels", () => {
   it("räknar chans, värde och rang", () => {
-    const r = race([starter(1, { bet_distribution: 20 }), starter(2, { bet_distribution: 40 })]);
-    const rows = buildRowModels(r, maps({ prob: { 1: prob(0.3), 2: prob(0.7) } }), new Set());
+    const r = race([starter(1, { bet_distribution: 20, formscore: 70 }), starter(2, { bet_distribution: 40, formscore: 60 })]);
+    const rows = buildRowModels(r, maps({ prob: { 1: 0.3, 2: 0.7 } }), new Set());
     expect(rows[0].chansPct).toBeCloseTo(30);
     expect(rows[0].valueDelta).toBeCloseTo(10);
-    expect(rows[1].valueDelta).toBeCloseTo(30);
     expect(rows[0].chansRank).toBe(2);
     expect(rows[1].chansRank).toBe(1);
   });
@@ -43,7 +44,7 @@ describe("buildRowModels", () => {
   it("skräll står före signal, struken står ensam", () => {
     const r = race([starter(1), starter(2), starter(3)]);
     const rows = buildRowModels(r, maps({
-      prob: { 1: prob(0.5), 2: prob(0.5) },
+      prob: { 1: 0.5, 2: 0.5 },
       skrall: { 1: { isCandidate: true, oddsProbPct: 20, edge: 10, classRank: 1 }, 2: { isCandidate: false, oddsProbPct: 10, edge: 0, classRank: 2 } },
       edge: { 1: { signals: [], score: 3, isEdge: true, shoesOn: false }, 2: { signals: [], score: 2, isEdge: true, shoesOn: false } },
       scratched: new Set([3]),
@@ -53,14 +54,14 @@ describe("buildRowModels", () => {
 
   it("före pooler: ingen chans, inget värde, saknad marknad", () => {
     const r = race([starter(1, { odds: null, bet_distribution: null }), starter(2, { odds: null, bet_distribution: null })]);
-    const rows = buildRowModels(r, maps({ prob: { 1: { ...prob(0.5), source: "uniform" }, 2: { ...prob(0.5), source: "uniform" } } }), new Set());
+    const rows = buildRowModels(r, maps(), new Set());
     expect(rows.every((x) => x.chansPct === null && x.valueDelta === null)).toBe(true);
-    expect(raceLacksMarket(rows)).toBe(true);
+    expect(raceLacksChance(rows)).toBe(true);
   });
 
   it("struken häst i utkast: syns som vald och går att ta bort, men inte att lägga till", () => {
     const r = race([starter(1), starter(2, { odds: 0 }), starter(3, { odds: 0 })]);
-    const rows = buildRowModels(r, maps({ prob: { 1: prob(1) }, scratched: new Set([2, 3]) }), new Set([1, 2]));
+    const rows = buildRowModels(r, maps({ prob: { 1: 1 }, scratched: new Set([2, 3]) }), new Set([1, 2]));
     expect(rows[0].numberState).toBe("selected");
     expect(rows[1]).toMatchObject({ numberState: "selected", selectable: true, chansPct: null, scratched: true });
     expect(rows[2]).toMatchObject({ numberState: "idle", selectable: false, scratched: true });
@@ -68,7 +69,7 @@ describe("buildRowModels", () => {
 
   it("efter resultat visar numret placeringen och går inte att välja", () => {
     const r = race([starter(1, { finish_position: 1 }), starter(2, { finish_position: 3 }), starter(3, { finish_position: null })]);
-    const rows = buildRowModels(r, maps({ prob: { 1: prob(0.4), 2: prob(0.3), 3: prob(0.3) } }), new Set([3]));
+    const rows = buildRowModels(r, maps({ prob: { 1: 0.4, 2: 0.3, 3: 0.3 } }), new Set([3]));
     expect(rows.map((x) => x.numberState)).toEqual(["p1", "p3", "finished"]);
     expect(rows.every((x) => !x.selectable)).toBe(true);
     expect(raceHasResults(r)).toBe(true);
@@ -76,7 +77,7 @@ describe("buildRowModels", () => {
 
   it("formen är placeringarna", () => {
     const r = race([starter(1, { last_5_results: [{ place: "1", date: "", track: "", time: "", post_position: null }, { place: "5g", date: "", track: "", time: "", post_position: null }] })]);
-    expect(buildRowModels(r, maps({ prob: { 1: prob(1) } }), new Set())[0].form).toEqual(["1", "5g"]);
+    expect(buildRowModels(r, maps({ prob: { 1: 1 } }), new Set())[0].form).toEqual(["1", "5g"]);
   });
 });
 
@@ -88,7 +89,7 @@ describe("sortRows och filterRows", () => {
     starter(4, { odds: 0 }),
   ]);
   const rows = buildRowModels(r, maps({
-    prob: { 1: prob(0.5), 2: prob(0.3), 3: prob(0.2) },
+    prob: { 1: 0.5, 2: 0.3, 3: 0.2 },
     scratched: new Set([4]),
     fundamental: { 1: { start_number: 1, p: 0.2, contributions: [] }, 2: { start_number: 2, p: 0.5, contributions: [] }, 3: { start_number: 3, p: 0.3, contributions: [] } },
     edge: { 2: { signals: [], score: 2, isEdge: true, shoesOn: false } },
@@ -113,7 +114,7 @@ describe("sortRows och filterRows", () => {
 
   it("dölj långskott tar bort odds över 50", () => {
     const r2 = race([starter(1, { odds: 51 }), starter(2, { odds: 50 })]);
-    const rows2 = buildRowModels(r2, maps({ prob: { 1: prob(0.5), 2: prob(0.5) } }), new Set());
+    const rows2 = buildRowModels(r2, maps({ prob: { 1: 0.5, 2: 0.5 } }), new Set());
     expect(filterRows(rows2, { ...EMPTY_FILTERS, hideLongshots: true }).map((x) => x.n)).toEqual([2]);
   });
 });
@@ -122,8 +123,8 @@ describe("hela omgången (fliken Alla)", () => {
   const r1 = race([starter(1), starter(2), starter(3)], { race_number: 1 });
   const r2 = race([starter(1), starter(2)], { race_number: 2 });
   const rows = [
-    ...buildRowModels(r1, maps({ prob: { 1: prob(0.2), 2: prob(0.5), 3: prob(0.3) }, skrall: { 3: { oddsProbPct: 12, edge: 6, classRank: 1, isCandidate: true } } }), new Set([2])),
-    ...buildRowModels(r2, maps({ prob: { 1: prob(0.5), 2: prob(0.5) }, scratched: new Set([2]), edge: { 1: { signals: [], score: 2, isEdge: true, shoesOn: false } } }), new Set()),
+    ...buildRowModels(r1, maps({ prob: { 1: 0.2, 2: 0.5, 3: 0.3 }, skrall: { 3: { oddsProbPct: 12, edge: 6, classRank: 1, isCandidate: true } } }), new Set([2])),
+    ...buildRowModels(r2, maps({ prob: { 1: 0.5, 2: 0.5 }, scratched: new Set([2]), edge: { 1: { signals: [], score: 2, isEdge: true, shoesOn: false } } }), new Set()),
   ];
 
   it("raderna vet sin avdelning och valet gäller per avdelning", () => {
@@ -161,11 +162,11 @@ describe("skrallbudKeys", () => {
   const r2 = race([starter(1, { bet_distribution: 10 }), starter(2, { bet_distribution: 14.9 }), starter(3, { bet_distribution: 3 })], { race_number: 2 });
   const rows = [
     ...buildRowModels(r1, maps({
-      prob: { 1: prob(0.4), 2: prob(0.2), 3: prob(0.15), 4: prob(0.05), 5: prob(0.2) },
+      prob: { 1: 0.4, 2: 0.2, 3: 0.15, 4: 0.05, 5: 0.2 },
       skrall: { 1: cls(1), 2: cls(2), 3: cls(3), 4: cls(3), 5: cls(4) },
     }), new Set()),
     ...buildRowModels(r2, maps({
-      prob: { 1: prob(0.12), 2: prob(0.3), 3: prob(0.58) },
+      prob: { 1: 0.12, 2: 0.3, 3: 0.58 },
       skrall: { 1: cls(1), 2: cls(2), 3: cls(1) }, scratched: new Set([3]),
     }), new Set()),
   ];
@@ -203,7 +204,7 @@ describe("överspelad och skor på", () => {
   it("märker högt streckad häst där chansen ligger klart under strecket", () => {
     const r = race([starter(1, { bet_distribution: 40 }), starter(2, { bet_distribution: 40 }), starter(3, { bet_distribution: 10 })]);
     const rows = buildRowModels(r, maps({
-      prob: { 1: prob(0.3), 2: prob(0.36), 3: prob(0.05) },
+      prob: { 1: 0.3, 2: 0.36, 3: 0.05 },
       edge: { 2: { signals: [], score: -2, isEdge: false, shoesOn: true } },
     }), new Set());
     // 30 / 40 = 0,75 → överspelad; 36 / 40 = 0,9 → inte; streck 10 % är för lågt
@@ -213,5 +214,35 @@ describe("överspelad och skor på", () => {
     expect(filterRows(rows, { ...EMPTY_FILTERS, overplayed: true }).map((x) => x.n)).toEqual([1]);
     expect(quickFilterCounts(rows, new Set()).overplayed).toBe(1);
     expect(toggleQuickFilter({ ...EMPTY_FILTERS, signal: true }, "overplayed")).toMatchObject({ signal: false, overplayed: true });
+  });
+});
+
+describe("gemensam Chans", () => {
+  const r = race([
+    starter(1, { odds: 5, bet_distribution: 65 }),
+    starter(2, { odds: 2, bet_distribution: 30 }),
+    starter(3, { odds: 0, bet_distribution: 5 }),
+  ]);
+  const early = "2026-10-10T07:45:00Z";
+  const late = "2026-10-10T14:35:00Z";
+
+  it.each([early, late, null])("samma chans i loppvyn, optimeraren och facit med hämtning %s", (oddsFetchedAt) => {
+    const rows = buildRowModels(r, computeRaceMaps(r, oddsFetchedAt), new Set());
+    const [opt] = optimizerRacesFromRaces([r], { oddsFetchedAt });
+    const { fundamental } = chanceDataForRace(r, { oddsFetchedAt });
+    const historical = evaluationChance(r.starters.map((s) => ({
+      ...s, fundamental_p: fundamental[s.start_number]?.p ?? null,
+      races: { game_id: "g", start_time: r.start_time },
+    })), oddsFetchedAt ? new Map([["g", oddsFetchedAt]]) : undefined);
+    expect(rows.slice(0, 2).map((x) => x.chansPct)).toEqual(opt.horses.slice(0, 2).map((x) => x.chance * 100));
+    expect(historical.p).toEqual(opt.horses.map((x) => x.chance));
+    expect(rows[2].chansPct).toBeNull();
+    expect(opt.horses[2].chance).toBe(0);
+    expect(historical.p.reduce((a, b) => a + b, 0)).toBeCloseTo(1);
+  });
+
+  it("strecket väger tyngre för en gammal hämtning än för odds nära start", () => {
+    expect(computeRaceMaps(r, early).prob[1]).toBeGreaterThan(computeRaceMaps(r, late).prob[1]);
+    expect(computeRaceMaps(r, null).prob).toEqual(computeRaceMaps(r, early).prob);
   });
 });

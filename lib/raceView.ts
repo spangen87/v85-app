@@ -1,8 +1,8 @@
-import { computeWinProbabilities, type WinProbability } from "./probability";
+import { chanceDataForRace } from "./calibrated";
 import { computeSkrallMap, SKRALLBUD, type SkrallSignal } from "./skrall";
 import { computeEdgeMap, type EdgeResult } from "./edge";
 import { isOverplayed } from "./overplayed";
-import { computeFundamentalMapForRows, isDisagreement, scratchedMask, type FundamentalResult } from "./fundamental";
+import { isDisagreement, type FundamentalResult } from "./fundamental";
 import type { Race, Starter } from "./raceTypes";
 import type { SystemSelection } from "./types";
 import type { NumberState } from "@/components/ui/StartNumber";
@@ -55,7 +55,7 @@ export interface RowModel {
 }
 
 export interface RaceMaps {
-  prob: Record<number, WinProbability>;
+  prob: Record<number, number>;
   skrall: Record<number, SkrallSignal>;
   edge: Record<number, EdgeResult>;
   fundamental: Record<number, FundamentalResult>;
@@ -63,19 +63,14 @@ export interface RaceMaps {
 }
 
 /** Alla fältrelativa mått för en avdelning. Strukna hästar får ingen chans. */
-export function computeRaceMaps(race: Race): RaceMaps {
-  const mask = scratchedMask(race.starters);
+export function computeRaceMaps(race: Race, oddsFetchedAt?: string | null): RaceMaps {
+  const { p, mode, mask, fundamental } = chanceDataForRace(race, { oddsFetchedAt });
   const scratched = new Set(race.starters.filter((_, i) => mask[i]).map((s) => s.start_number));
-  const active = race.starters.filter((s) => !scratched.has(s.start_number));
-  const probs = computeWinProbabilities(active);
-  const raceDate = race.start_time?.slice(0, 10) ?? new Date().toISOString().slice(0, 10);
-  return {
-    prob: Object.fromEntries(active.map((s, i) => [s.start_number, probs[i]])),
-    skrall: computeSkrallMap(race.starters),
-    edge: computeEdgeMap(race.starters),
-    fundamental: computeFundamentalMapForRows(race, raceDate, race.starters),
-    scratched,
-  };
+  const prob: Record<number, number> = {};
+  if (mode != null) {
+    race.starters.forEach((s, i) => { if (!mask[i]) prob[s.start_number] = p[i]; });
+  }
+  return { prob, skrall: computeSkrallMap(race.starters), edge: computeEdgeMap(race.starters), fundamental, scratched };
 }
 
 export function raceHasResults(race: Pick<Race, "starters">): boolean {
@@ -102,7 +97,7 @@ export function buildRowModels(race: Race, maps: RaceMaps, selected: Set<number>
   for (const s of race.starters) {
     const p = maps.prob[s.start_number];
     const scratched = maps.scratched.has(s.start_number);
-    chans.set(s.start_number, !scratched && p && p.source !== "uniform" ? p.p * 100 : null);
+    chans.set(s.start_number, !scratched && p != null ? p * 100 : null);
     const g = maps.fundamental[s.start_number]?.p;
     grund.set(s.start_number, !scratched && g != null ? g * 100 : null);
   }
@@ -156,7 +151,7 @@ export function buildRowModels(race: Race, maps: RaceMaps, selected: Set<number>
   });
 }
 
-export function raceLacksMarket(rows: RowModel[]): boolean {
+export function raceLacksChance(rows: RowModel[]): boolean {
   return rows.length > 0 && rows.every((r) => r.scratched || r.chansPct == null);
 }
 

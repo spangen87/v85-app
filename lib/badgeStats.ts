@@ -4,21 +4,21 @@
  * samma regler som loppvyn (lib/raceView.ts), så siffrorna följer med när
  * reglerna ändras eller fler omgångar rättas.
  */
-import { computeWinProbabilities } from "./probability";
+import { evaluationChance, type EvaluationChanceRow, type OddsFetchTimes } from "./evaluationChance";
 import { computeSkrallSignals } from "./skrall";
 import { computeEdgeSignals, type EdgeInput } from "./edge";
 import { isOverplayed } from "./overplayed";
 import { skrallbudKeys, rowKey } from "./raceView";
 import type { TermId } from "./glossary";
 
-export interface BadgeStarterRow extends EdgeInput {
+export interface BadgeStarterRow extends EdgeInput, EvaluationChanceRow {
   race_id: string;
   odds: number | null;
   bet_distribution: number | null;
   finish_position: number | null;
   earnings_total: number | null;
   starts_total: number | null;
-  races: { race_number: number; game_id: string } | null;
+  races: { race_number: number; game_id: string; start_time: string | null } | null;
 }
 
 export type BadgeKey = "favorit" | "overplayed" | "shoes" | "skrall" | "skrallbud" | "signal";
@@ -61,7 +61,7 @@ interface Horse {
   tags: Set<BadgeKey>;
 }
 
-export function computeBadgeStats(rows: BadgeStarterRow[]): { races: number; stats: BadgeStat[] } {
+export function computeBadgeStats(rows: BadgeStarterRow[], fetchedAt?: OddsFetchTimes): { races: number; stats: BadgeStat[] } {
   const byGame = new Map<string, Map<string, BadgeStarterRow[]>>();
   for (const row of rows) {
     if (!row.races) continue;
@@ -80,24 +80,20 @@ export function computeBadgeStats(rows: BadgeStarterRow[]): { races: number; sta
     for (const starters of game.values()) {
       // Bara avgjorda lopp med exakt en vinnare, och en marknad att jämföra med
       if (starters.filter((s) => s.finish_position === 1).length !== 1) continue;
-      // Struken = saknar odds när loppet har odds (som scratchedMask i lib/fundamental)
-      const oddsOpen = starters.some((s) => (s.odds ?? 0) > 0);
-      const mask = starters.map((s) => oddsOpen && !((s.odds ?? 0) > 0));
+      const { p, mode, mask } = evaluationChance(starters, fetchedAt);
       const active = starters.filter((_, i) => !mask[i]);
-      const probs = computeWinProbabilities(active);
-      if (active.length < 2 || probs.some((p) => p.source === "uniform")) continue;
+      if (active.length < 2 || mode == null || !active.some((s) => (s.bet_distribution ?? 0) > 0)) continue;
       if (!active.some((s) => s.finish_position === 1)) continue;
       races++;
 
       const skrall = computeSkrallSignals(starters);
       const edge = computeEdgeSignals(starters);
-      const probByNumber = new Map(active.map((s, i) => [s.start_number, probs[i].p * 100]));
       const topStreck = Math.max(...active.map((s) => s.bet_distribution ?? 0));
       let favoriteTaken = false;
 
       starters.forEach((s, i) => {
         if (mask[i]) return;
-        const chansPct = probByNumber.get(s.start_number) ?? null;
+        const chansPct = p[i] * 100;
         const streckPct = s.bet_distribution != null && s.bet_distribution > 0 ? s.bet_distribution : null;
         const tags = new Set<BadgeKey>();
         if (!favoriteTaken && streckPct != null && streckPct === topStreck) { tags.add("favorit"); favoriteTaken = true; }

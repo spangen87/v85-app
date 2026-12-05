@@ -160,8 +160,8 @@ lib/
   badgeStats.ts             # Märkenas facit för utvärderingssidan (computeBadgeStats)
   autoFetch.ts              # Regler för schemalagd hämtning (refreshDue, defaultGameId, stockholmDate)
   gameFetch.ts              # fetchAndStoreGame: omgång från ATG → databasen (knapp + cron)
-  probability.ts            # Kalibrerad vinstsannolikhet (50% streck + 50% odds, BLEND_ALPHA) — Chans i loppvyn
-  calibrated.ts             # Kalibrerad chans för optimeraren: softmax(a·log streck + b·log oddsP + c·log grund), läge per lopp
+  probability.ts            # Tidigare 50/50-blandning, jämförelse vid modellutvärdering
+  calibrated.ts             # Gemensam Chans för loppvy och optimerare: softmax(a·log streck + b·log oddsP + c·log grund), läge per lopp
   optimizer.ts              # Systemoptimerare: systemMetrics, optimizeSystem, proposeSystems (rena funktioner)
                             # adjustCoverage: logit(c′)=α+β·logit(c), kalibrerar visad täckning (coverage i modellfilen)
   oddsSnapshots.ts          # Ögonblicksbilder av odds/streck vid hämtning (fel stoppar aldrig hämtningen)
@@ -248,21 +248,17 @@ odds/streck (bara för att känna igen strukna hästar). Hastighetssiffra =
 skriva om test-pseudo-R² < 0,19). Loppvyn räknar live; `starters.fundamental_p`
 sparas vid hämtning/omräkning för utvärderingssidan. Bakgrund: issue #93.
 
-### Kalibrerad vinstsannolikhet – `lib/probability.ts → computeWinProbabilities()`
-Blandning `p = α·streck_norm + (1−α)·odds_norm` med `BLEND_ALPHA = 0.5`,
-normaliserad så fältet summerar till 1. Backtest mot 221 lopp (2026-06-13) gav
-lägst log-loss vid α≈0.5 (1.58 mot 1.62 för rent streck/odds). Faller tillbaka
-på enbart streck (innan pool öppnat: enbart odds). Beräknas i `lib/raceView.ts` (strukna hästar
-exkluderas) och visas som Chans; Värde = chans − streck, en neutral siffra utan färgat märke.
-Utvärderingssidans toppval och märkenas facit räknar Chans på samma sätt på sparade odds och streck.
-
-### Kalibrerad chans (optimeraren) – `lib/calibrated.ts → computeCalibratedChance()`
-Benters tvåsteg: `p_i = softmax(a·log streck_i + b·log oddsP_i + c·log grund_i)`, där varje
-signal normaliseras inom fältet och golvas (0,001). Läget väljs per lopp efter vilka data som
-finns (`full`, `noOdds` före vinnarpoolen, `grundOnly` före V-poolen m.fl.), med egna vikter
-per läge i `lib/data/calibrated-model.json` (full ≈ 0,18/0,85/0,09). Skattas med
-`npm run fit-calibrated` (kronologiskt, framåtrullande Grundchans). `calibratedForRace(race)`
-räknar strukna hästar och Grundchans som loppvyn. Påverkar inte Chans i loppvyn.
+### Gemensam Chans – `lib/calibrated.ts`
+`appChanceForField` använder grundmodellen `p_i = softmax(a·log streck_i +
+b·log oddsP_i + c·log grund_i)`. Tillgängliga signaler väljer modelläge.
+Odds hämtade upp till 30 minuter före start får modellens ordinarie vikt.
+När streck finns interpoleras vikterna mot modellen utan odds för äldre
+hämtningar. Okänd hämtningstid behandlas försiktigt. Regeln är provisorisk
+och valideras med `scripts/validate-app-chance.ts`.
+`chanceDataForRace` byggs av samma data för loppvyn och optimeraren;
+utvärderingen använder sparad Grund och tidsstämpeln från migration v18.
+Värde = Chans minus streck, utan färgat märke. `lib/probability.ts` finns
+kvar som tidigare 50/50-baslinje vid jämförelser.
 
 ### Systemoptimerare – `lib/optimizer.ts`
 `systemMetrics` ger P(alla rätt) (`p8`), P(alla utom en) (`p7`), värdeindex
@@ -277,7 +273,7 @@ så de visade måtten justeras med `adjustCoverage` (logit(c′) = α + β·logi
 modellfilen, skattad med `backtest-optimizer --write-coverage`, knuten till vikterna via
 `weights_version` — ett test larmar efter `fit-calibrated --write` tills den skattats om).
 Valet av system påverkas inte (`calibrateObjective` är av; gav ingen förbättring i backtesten).
-Appen skickar `APP_COVERAGE_CALIBRATION`; utan den är funktionerna ren matematik (testerna).
+Tidigare täckningskalibrering är sparad för historisk jämförelse; appen använder den inte med den nya tidsberoende Chans.
 Backtest: `docs/superpowers/reports/2026-10-04-backtest-optimerare.md`.
 
 ### Tabellvyn – `components/RaceTable.tsx`

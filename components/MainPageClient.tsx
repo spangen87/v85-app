@@ -14,7 +14,7 @@ import { useRaceTab } from '@/components/RaceTabContext'
 import { openGamePicker } from '@/lib/uiEvents'
 import { summarizeSystem } from '@/lib/systemSummary'
 import { createDraftAutosave, type DraftStatus } from '@/lib/draftAutosave'
-import { APP_COVERAGE_CALIBRATION, optimizerRacesFromRaces, systemMetrics } from '@/lib/optimizer'
+import { optimizerRacesFromRaces, systemMetrics } from '@/lib/optimizer'
 import { getRowPrice } from '@/lib/atg'
 import { ProposeSheet, SystemInsights } from '@/components/OptimizerPanel'
 import { RefreshOddsButton } from '@/components/RefreshOddsButton'
@@ -163,13 +163,17 @@ export function MainPageClient({
 
   // Optimeraren: kalibrerad chans per avdelning, bara för administratörer
   const [showPropose, setShowPropose] = useState(false)
-  const optimizerRaces = useMemo(() => (isAdmin ? optimizerRacesFromRaces(races) : null), [isAdmin, races])
+  const optimizerRaces = useMemo(() => {
+    if (!isAdmin || races.length === 0) return null
+    const input = optimizerRacesFromRaces(races, { oddsFetchedAt })
+    return input.every((race) => race.hasChance) ? input : null
+  }, [isAdmin, races, oddsFetchedAt])
   const metrics = useMemo(
-    () => (optimizerRaces && hasSystem ? systemMetrics(optimizerRaces, systemSelections, { coverageCalibration: APP_COVERAGE_CALIBRATION }) : null),
+    () => (optimizerRaces && hasSystem ? systemMetrics(optimizerRaces, systemSelections) : null),
     [optimizerRaces, hasSystem, systemSelections],
   )
   const insights = optimizerRaces && metrics ? <SystemInsights races={optimizerRaces} metrics={metrics} /> : undefined
-  const openPropose = isAdmin ? () => { setShowDrawer(false); setShowPropose(true) } : undefined
+  const openPropose = optimizerRaces ? () => { setShowDrawer(false); setShowPropose(true) } : undefined
   // Färska odds strax före spelstopp: samma omgång hämtas om, kupongen ligger kvar
   const refreshOdds = gameId && gameType
     ? <RefreshOddsButton gameId={gameId} gameType={gameType} fetchedAt={oddsFetchedAt} />
@@ -191,6 +195,7 @@ export function MainPageClient({
         <div style={{ flex: '999 1 560px', minWidth: 0 }}>
           <RaceList
             races={races}
+            oddsFetchedAt={oddsFetchedAt}
             activeRaceNumber={activeRace}
             onSelectRace={setActiveRace}
             userGroups={userGroups}

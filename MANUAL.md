@@ -178,11 +178,11 @@ Systemet sparas automatiskt som utkast, med namnet du gett det, några sekunder 
 
 #### Uppdatera odds före spelstopp
 
-Odds och streck ändras fram till start. **Chans** och förslagen bygger till största delen på oddsen, och modellen är framtagen på oddsen vid start. Därför blir de säkrast om omgången hämtas nära start. Appen uppdaterar dem själv (se [Hämta omgång](#3-hämta-omgång)), och med **Uppdatera odds** gör du det direkt. Knappen finns i kupongen, i sidopanelen och under **Föreslå system**. Knappen hämtar omgången igen från ATG. Under knappen står när odds och streck senast hämtades, till exempel **Odds och streck från kl. 15:42**. Hästarna du valt ligger kvar, och Chans, Värde och träffchansen räknas om. Har du ett förslag öppet under **Föreslå system** räknas det om med samma budget och spikar. Det tar upp till en minut. Tryck gärna 10–20 minuter före första start, innan du lämnar in systemet.
+Odds och streck ändras fram till start. **Chans** och förslagen använder samma beräkning. När streck finns väger odds hämtade nära start tyngre än tidiga odds. Om tiden för hämtningen är okänd får oddsen en försiktig vikt. Appen uppdaterar dem själv (se [Hämta omgång](#3-hämta-omgång)), och med **Uppdatera odds** gör du det direkt. Knappen finns i kupongen, i sidopanelen och under **Föreslå system**. Knappen hämtar omgången igen från ATG. Under knappen står när odds och streck senast hämtades, till exempel **Odds och streck från kl. 15:42**. Hästarna du valt ligger kvar, och Chans, Värde och träffchansen räknas om. Har du ett förslag öppet under **Föreslå system** räknas det om med samma budget och spikar. Det tar upp till en minut. Tryck gärna 10–20 minuter före första start, innan du lämnar in systemet.
 
 #### Föreslå system (administratörer, under utvärdering)
 
-Administratörer ser **Föreslå system** i kupongen och i sidopanelen. Ange **budget**, och välj om hästarna du redan valt ska vara med. Under **Spikar** låter du optimeraren välja antalet (standard) eller anger ett exakt antal. I backtesten gav det ungefär samma resultat som exakt två spikar. Du får förslaget **Max chans**: systemet inom budgeten med störst chans att gå in. Under **Visa fler förslag** finns **Balans** och **Värde**, som väljer fler hästar som vinner oftare än strecket säger; de har inte gett högre avkastning i backtesten. Varje förslag visar rader och kostnad, chansen för alla rätt (till exempel **1 på 89**), chansen för alla utom en, **Värdeindex** och hur ofta spikarna håller alla samtidigt. **Använd förslaget** lägger in systemet, och sedan kan du ändra det som vanligt. Trycker du på **Uppdatera odds** räknas förslaget om med de nya oddsen. Förslagen bygger på en kalibrerad chans som väger ihop streck, odds och Grund. Den visade chansen att en avdelning går in är kalibrerad mot utfall: för en spik eller en smal avdelning blir den något lägre, eftersom backtesten visade att den annars överskattades, och för en bred avdelning något högre. **Går in** i tabellen Täckning per avdelning är den kalibrerade chansen. Odds och streck ändras fram till start, och inget förslag lovar vinst.
+Administratörer ser **Föreslå system** i kupongen och i sidopanelen. Ange **budget**, och välj om hästarna du redan valt ska vara med. Under **Spikar** låter du optimeraren välja antalet (standard) eller anger ett exakt antal. I backtesten gav det ungefär samma resultat som exakt två spikar. Du får förslaget **Max chans**: systemet inom budgeten med störst chans att gå in. Under **Visa fler förslag** finns **Balans** och **Värde**, som väljer fler hästar som vinner oftare än strecket säger; de har inte gett högre avkastning i backtesten. Varje förslag visar rader och kostnad, chansen för alla rätt (till exempel **1 på 89**), chansen för alla utom en, **Värdeindex** och hur ofta spikarna håller alla samtidigt. **Använd förslaget** lägger in systemet, och sedan kan du ändra det som vanligt. Trycker du på **Uppdatera odds** räknas förslaget om med de nya oddsen. Förslagen använder samma Chans som loppvyn. **Går in** under Täckning per avdelning visar summan av chanserna för valda hästar. Träffchanserna är uppskattningar. Odds och streck ändras fram till start, och inget förslag lovar vinst.
 
 Medan du bygger visar kupongen samma mått för ditt eget system. Där står också vad varje spik kostar i träffchans och ger i utdelning jämfört med att också ta nästa häst. Funktionen syns för fler när backtesten är godkänd.
 
@@ -305,7 +305,7 @@ Anteckningar är kopplade till en specifik häst och visas för alla i de sälls
 
 **Utvärdering** i menyn visar hur märkena och toppvalen har gått.
 
-- **Märkenas facit** har en rad per märke: **Favoriten** (högst streck i loppet), **Överspelad**, **Skor på**, **Skräll**, **Skrällbud** och **Signal**. **Hästar** är hur många som haft märket, **Streck** och **Chans** är deras snitt (alltså hur ofta de borde ha vunnit) och **Vann** är hur ofta de gjorde det. Ett märke håller när Vann ligger på rätt sida om Chans: över för Skräll, Skrällbud och Signal, under för Överspelad och Skor på. Tabellen räknas om varje gång en omgång rättas, med samma regler som loppvyn använder i dag. En asterisk betyder färre än 100 hästar, och då är siffran osäker. Odds och streck är de som gällde vid senaste hämtningen före start.
+- **Märkenas facit** har en rad per märke: **Favoriten** (högst streck i loppet), **Överspelad**, **Skor på**, **Skräll**, **Skrällbud** och **Signal**. **Hästar** är hur många som haft märket, **Streck** och **Chans** är deras snitt (alltså hur ofta de borde ha vunnit) och **Vann** är hur ofta de gjorde det. Ett märke håller när Vann ligger på rätt sida om Chans: över för Skräll, Skrällbud och Signal, under för Överspelad och Skor på. Tabellen räknas om varje gång en omgång rättas, med samma regler som loppvyn använder i dag. En asterisk betyder färre än 100 hästar, och då är siffran osäker. Beräkningen använder sparade odds, streck och Grund.
 - **Toppval** jämför **Chans** och **Grund** sida vid sida: hur ofta **toppvalet vinner** (hästen med högst värde i avdelningen) och hur ofta **vinnaren finns bland topp 3**. Under tabellen står hur många omgångar och avdelningar som räknas. Grund räknas bara på avdelningar där alla hästar har den, och strukna hästar räknas inte.
 - **Per omgång** listar varje omgång med raden **Toppval vann 3 av 8**. Tryck på en omgång för att se vinnare, toppval och utfall per avdelning: **Vann** (guld), **Topp 3**, eller ett streck för miss.
 - **Omgångar** visar hur många omgångar som väntar på resultat. **Visa alla omgångar** listar alla inladdade omgångar som **Rättad** eller **Väntar på resultat**.
@@ -324,7 +324,7 @@ Måtten i appen. Samma texter visas när du trycker på ett understruket ord i a
 
 ### Chans
 
-Hästens vinstchans enligt spelmarknaden. Alla hästar i loppet blir tillsammans 100 %. Hälften streck och hälften vinnarodds, omräknat till procent. Testat mot 221 lopp med facit: träffar bättre än streck eller odds var för sig.
+Appens uppskattning av hästens vinstchans. Alla hästar i loppet blir tillsammans 100 %. Bygger på streck, vinnarodds och Grund när de finns. När streck finns väger odds hämtade nära start tyngre än tidiga odds. Samma beräkning används i systemförslagen.
 
 ### Streck
 
@@ -336,7 +336,7 @@ Vinnarodds från ATG:s vinnarspel. Odds 4,2 betyder att 1 kr blir 4,20 kr om hä
 
 ### Värde
 
-Chans minus streck, i procentenheter. Plus betyder att hästen vinner oftare än strecket säger, så en rätt rad delar potten med färre. Minus är inget fel, bara en häst som många andra också har spelat. Skillnaden är ingen prognos för avkastning.
+Chans minus streck, i procentenheter. Plus betyder att appens uppskattning är högre än strecket. Skillnaden är ingen prognos för avkastning.
 
 ### Grund
 
@@ -358,7 +358,7 @@ Toppkusk och uppehåll över 60 dagar räknades tidigare men gav ingen skillnad 
 
 ### Överspelad
 
-Högt streckad häst där chansen ligger klart under strecket. Spelarna har lagt mer på hästen än vinnaroddsen motiverar. Streck minst 20 % och chans högst 0,8 gånger strecket. I 484 lopp med facit hade sådana hästar i snitt 36 % streck men vann 22 % av gångerna. En varning när du funderar på en spik, inget förbud.
+Högt streckad häst där chansen ligger klart under strecket. Spelarna tror mer på hästen än appens uppskattning visar. Streck minst 20 % och chans högst 0,8 gånger strecket. I 484 lopp med facit hade sådana hästar i snitt 36 % streck men vann 22 % av gångerna. En varning när du funderar på en spik, inget förbud.
 
 ### Skor på
 

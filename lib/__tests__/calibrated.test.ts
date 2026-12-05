@@ -1,9 +1,11 @@
 import {
+  appChanceForField,
   CALIBRATED_FLOOR,
   CALIBRATED_MODEL,
   calibratedForRace,
   chooseMode,
   computeCalibratedChance,
+  oddsWeightForTiming,
   type CalibratedInput,
   type CalibratedModel,
 } from "../calibrated";
@@ -179,5 +181,65 @@ describe("modellfilen", () => {
     // Skattas om med `npm run backtest-optimizer -- --write-coverage` efter `fit-calibrated --write`
     expect(CALIBRATED_MODEL.coverage).toBeDefined();
     expect(CALIBRATED_MODEL.coverage!.weights_version).toBe(CALIBRATED_MODEL.version);
+  });
+});
+
+describe("oddsWeightForTiming", () => {
+  const start = "2026-11-15T15:00:00Z";
+  const before = (min: number) => new Date(Date.parse(start) - min * 60_000).toISOString();
+
+  it("ger full vikt nära start och 25 % från sex timmar före", () => {
+    expect(oddsWeightForTiming({ startTime: start, oddsFetchedAt: before(10) })).toBe(1);
+    expect(oddsWeightForTiming({ startTime: start, oddsFetchedAt: before(30) })).toBe(1);
+    expect(oddsWeightForTiming({ startTime: start, oddsFetchedAt: before(195) })).toBeCloseTo(0.625);
+    expect(oddsWeightForTiming({ startTime: start, oddsFetchedAt: before(360) })).toBe(0.25);
+    expect(oddsWeightForTiming({ startTime: start, oddsFetchedAt: before(24 * 60) })).toBe(0.25);
+  });
+
+  it("behandlar okänd tid försiktigt", () => {
+    expect(oddsWeightForTiming({})).toBe(0.25);
+    expect(oddsWeightForTiming({ startTime: start, oddsFetchedAt: null })).toBe(0.25);
+    expect(oddsWeightForTiming({ startTime: null, oddsFetchedAt: before(10) })).toBe(0.25);
+  });
+
+  it("ger full vikt åt slutodds hämtade efter start", () => {
+    expect(oddsWeightForTiming({ startTime: start, oddsFetchedAt: before(-45) })).toBe(1);
+  });
+});
+
+describe("appChanceForField", () => {
+  const field = [
+    h(1, { streck: 50, odds: 4, grund: 0.3 }),
+    h(2, { streck: 30, odds: 2, grund: 0.4 }),
+    h(3, { streck: 20, odds: 8, grund: 0.3 }),
+  ];
+  const start = "2026-11-15T15:00:00Z";
+  const late = { startTime: start, oddsFetchedAt: "2026-11-15T14:50:00Z" };
+  const early = { startTime: start, oddsFetchedAt: "2026-11-15T06:00:00Z" };
+
+  it("använder modellens vikter oförändrade för odds nära start", () => {
+    expect(appChanceForField(field, late, MODEL).p).toEqual(computeCalibratedChance(field, MODEL).p);
+  });
+
+  it("dämpar tidiga odds mot modellen utan odds när streck finns", () => {
+    const fullOdds = computeCalibratedChance(field, MODEL).p;
+    const damped = appChanceForField(field, early, MODEL);
+    expect(damped.mode).toBe("full");
+    expect(sum(damped.p)).toBeCloseTo(1);
+    // Oddsfavoriten (nr 2) tappar när oddsen väger mindre, streckfavoriten (nr 1) vinner
+    expect(damped.p[1]).toBeLessThan(fullOdds[1]);
+    expect(damped.p[0]).toBeGreaterThan(fullOdds[0]);
+  });
+
+  it("dämpar inte när streck saknas", () => {
+    const noStreck = field.map((x) => ({ ...x, streck: null }));
+    expect(appChanceForField(noStreck, early, MODEL).p).toEqual(computeCalibratedChance(noStreck, MODEL).p);
+  });
+
+  it("struntar i Grund om någon aktiv häst saknar den", () => {
+    const partial = field.map((x, i) => (i === 2 ? { ...x, grund: null } : x));
+    expect(appChanceForField(partial, late, MODEL).mode).toBe("noGrund");
+    const scratched = field.map((x, i) => (i === 2 ? { ...x, grund: null, scratched: true } : x));
+    expect(appChanceForField(scratched, late, MODEL).mode).toBe("full");
   });
 });

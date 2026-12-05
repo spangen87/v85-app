@@ -3,7 +3,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { Button, Metric, Sheet, Term } from "@/components/ui";
 import { fmtNum, fmtPct } from "@/lib/format";
-import { APP_COVERAGE_CALIBRATION, proposeSystems, type OptimizerLock, type OptimizerRace, type SpikeConstraint, type SystemMetrics, type SystemProposal } from "@/lib/optimizer";
+import { proposeSystems, type OptimizerLock, type OptimizerRace, type SpikeConstraint, type SystemMetrics, type SystemProposal } from "@/lib/optimizer";
 import { defaultBudget, defaultSpikes, fmtOneIn, hitLabels, locksFromSelections, spikeTradeoffText } from "@/lib/optimizerView";
 import type { SystemSelection } from "@/lib/types";
 
@@ -114,7 +114,7 @@ export function ProposeSheet({ open, onClose, races, gameType, rowPrice, selecti
   const [request, setRequest] = useState<{ budgetKr: number; spikes: SpikeConstraint; locks: OptimizerLock[] } | null>(null);
   const [showMore, setShowMore] = useState(false);
   const proposals: SystemProposal[] | null = useMemo(
-    () => (request ? proposeSystems({ races, rowPrice, ...request, coverageCalibration: APP_COVERAGE_CALIBRATION }) : null),
+    () => (request ? proposeSystems({ races, rowPrice, ...request }) : null),
     [request, races, rowPrice],
   );
 
@@ -139,7 +139,7 @@ export function ProposeSheet({ open, onClose, races, gameType, rowPrice, selecti
         Förslagen bygger på odds och streck just nu, och de ändras fram till start. Inget förslag lovar vinst.
       </p>}>
       <div className="flex flex-col gap-4">
-        <p className="ta-text">Under utvärdering, syns bara för administratörer. Optimeraren väljer det system inom budgeten som har störst chans att gå in, räknat på kalibrerad chans.</p>
+        <p className="ta-text">Under utvärdering, syns bara för administratörer. Optimeraren väljer det system inom budgeten som har störst chans att gå in, räknat på samma Chans som i loppvyn. Träffchanserna är uppskattningar.</p>
         <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(2, minmax(0, 1fr))" }}>
           <label className="ta-stack" style={{ gap: 6 }} htmlFor="opt-budget">
             <span className="ta-field-label">Budget (kr)</span>

@@ -72,7 +72,7 @@ function BadgeCard({ races, stats }: { races: number; stats: BadgeStat[] }) {
       <p className="ta-text">
         {`Underlag: ${races} avgjorda avdelningar. `}
         Streck och Chans är snittet för hästarna med märket, alltså hur ofta de borde ha vunnit. Vann är hur ofta de gjorde det.
-        Odds och streck är från senaste hämtningen före start.
+        Beräkningen använder sparade odds, streck och Grund.
         {small ? ` * Färre än ${SMALL_SAMPLE} hästar, så siffran är osäker.` : ""}
       </p>
     </section>

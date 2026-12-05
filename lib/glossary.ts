@@ -17,8 +17,8 @@ const NB = " ";
 export const GLOSSARY: Record<TermId, GlossaryEntry> = {
   chans: {
     title: "Chans",
-    what: `Hästens vinstchans enligt spelmarknaden. Alla hästar i loppet blir tillsammans 100${NB}%.`,
-    how: "Hälften streck och hälften vinnarodds, omräknat till procent. Testat mot 221 lopp med facit: träffar bättre än streck eller odds var för sig.",
+    what: `Appens uppskattning av hästens vinstchans. Alla hästar i loppet blir tillsammans 100${NB}%.`,
+    how: "Bygger på streck, vinnarodds och Grund när de finns. När streck finns väger odds hämtade nära start tyngre än tidiga odds. Samma beräkning används i systemförslagen.",
     anchor: "chans",
   },
   streck: {
@@ -33,8 +33,8 @@ export const GLOSSARY: Record<TermId, GlossaryEntry> = {
   },
   varde: {
     title: "Värde",
-    what: "Chans minus streck, i procentenheter. Plus betyder att hästen vinner oftare än strecket säger, så en rätt rad delar potten med färre.",
-    note: "Minus är inget fel, bara en häst som många andra också har spelat. Skillnaden är ingen prognos för avkastning.",
+    what: "Chans minus streck, i procentenheter. Plus betyder att appens uppskattning är högre än strecket.",
+    note: "Skillnaden är ingen prognos för avkastning.",
     anchor: "värde",
   },
   grund: {
@@ -67,7 +67,7 @@ export const GLOSSARY: Record<TermId, GlossaryEntry> = {
   },
   overspelad: {
     title: "Överspelad",
-    what: "Högt streckad häst där chansen ligger klart under strecket. Spelarna har lagt mer på hästen än vinnaroddsen motiverar.",
+    what: "Högt streckad häst där chansen ligger klart under strecket. Spelarna tror mer på hästen än appens uppskattning visar.",
     how: `Streck minst 20${NB}% och chans högst 0,8 gånger strecket.`,
     note: `I 484 lopp med facit hade sådana hästar i snitt 36${NB}% streck men vann 22${NB}% av gångerna. En varning när du funderar på en spik, inget förbud.`,
     anchor: "överspelad",
