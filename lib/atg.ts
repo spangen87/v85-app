@@ -1,10 +1,17 @@
 const ATG_BASE = "https://www.atg.se/services/racinginfo/v1/api";
 
 /** Pris per rad (kr) beroende på speltyp */
-export function getRowPrice(gameType: string): number {
+/** Första dagen med nytt V75 (ATG höjde radpriset från 50 till 60 öre när V85 pausades) */
+export const V75_PRICE_CHANGE_DATE = '2026-11-28'
+
+/**
+ * Radpris i kr. `date` (YYYY-MM-DD) behövs bara för historiska omgångar:
+ * V75 kostade 50 öre före 2026-11-28. Utan datum gäller dagens pris.
+ */
+export function getRowPrice(gameType: string, date?: string | null): number {
   switch (gameType.toUpperCase()) {
     case 'V86': return 0.25
-    case 'V75': return 0.50
+    case 'V75': return date && date < V75_PRICE_CHANGE_DATE ? 0.50 : 0.60
     case 'V85': return 0.50
     case 'V65': return 1.00
     case 'V64': return 1.00

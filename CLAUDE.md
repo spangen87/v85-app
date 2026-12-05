@@ -372,6 +372,7 @@ Startsidan visar närmast kommande omgång (`defaultGameId`).
 - **Nattlig resultathämtning**: Vercel Cron (`vercel.json`) anropar `/api/cron/results` kl. 22 UTC.
   Kräver miljövariabeln `CRON_SECRET` (Vercel skickar den som Bearer-token); `/api/cron` är
   undantaget från inloggningskravet i `proxy.ts`.
+- **Radpris:** `getRowPrice(gameType, date?)` i `lib/atg.ts`. V75 kostar 60 öre från 2026-11-28 (`V75_PRICE_CHANGE_DATE`), 50 öre före; V85 är pausat av ATG. Skript som räknar på historiska omgångar skickar med datumet.
 - **ATG-historik** hämtas per avdelning via `/races/{atg_race_id}/extended` (`fetchRaceHistories`).
   Vårt lopp-id går inte att översätta till ATG:s (V86 går på två banor) — använd `resolveAtgRaceId`.
 

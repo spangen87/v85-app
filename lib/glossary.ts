@@ -23,7 +23,7 @@ export const GLOSSARY: Record<TermId, GlossaryEntry> = {
   },
   streck: {
     title: "Streck",
-    what: `Hur stor del av V85-spelarnas insatser i avdelningen som ligger på hästen. 30${NB}% betyder att nästan var tredje krona är på den.`,
+    what: `Hur stor del av V-spelarnas insatser (V75, V86 …) i avdelningen som ligger på hästen. 30${NB}% betyder att nästan var tredje krona är på den.`,
     anchor: "streck",
   },
   odds: {
@@ -46,7 +46,7 @@ export const GLOSSARY: Record<TermId, GlossaryEntry> = {
   },
   skrall: {
     title: "Skräll",
-    what: "Lågt streckad häst där vinnaroddsen tror mer på hästen än V85-spelarna gör, och som har hög klass.",
+    what: "Lågt streckad häst där vinnaroddsen tror mer på hästen än V-spelarna gör, och som har hög klass.",
     how: `Streck under 15${NB}%, oddschansen minst 5 procentenheter över strecket och topp 3 i loppet på pengar per start.`,
     note: `På ett års lopp har skrällkandidaterna vunnit 16${NB}% av gångerna, mot 9${NB}% som strecket sa.`,
     anchor: "skräll",
