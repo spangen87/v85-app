@@ -49,7 +49,10 @@ const PRICE_OVERRIDE: Record<string, number> = Object.fromEntries(
     return [t.toUpperCase(), Number(v)];
   })
 );
-const rowPriceFor = (type: string) => PRICE_OVERRIDE[type] ?? getRowPrice(type);
+const rowPriceFor = (type: string, date?: string) => PRICE_OVERRIDE[type] ?? getRowPrice(type, date);
+/** Radpriserna som gällde för omgångarna av en speltyp, t.ex. "0,5/0,6" när V75 bytte pris */
+const priceLabel = (type: string, dates: string[]) =>
+  [...new Set((dates.length ? dates : [undefined]).map((d) => rowPriceFor(type, d)))].map((v) => num(v)).join("/");
 // --temperature 0.95: samma krympning som i appen (standard: modellfilens värde)
 const TEMPERATURE = Number(arg("--temperature") ?? CALIBRATED_MODEL.temperature ?? 1);
 // Kalibrering av täckningen: skattas på träningsperiodens system (pass 1) om inte --no-coverage
@@ -325,7 +328,7 @@ function main() {
       game,
       period: game.date < data.trainEnd ? "träning" : "validering",
       legs: game.races.length,
-      rowPrice: rowPriceFor(game.type),
+      rowPrice: rowPriceFor(game.type, game.date),
       races: calib.map((c, i) => toOptimizerRace(c, i + 1, computeCalibratedChance(c.field, model).p, names[i])),
       streckRaces: calib.map((c, i) => toOptimizerRace(c, i + 1, normalizedStreck(c), names[i])),
       winners: game.races.map((r) => new Set(r.winners)),
@@ -422,7 +425,7 @@ function main() {
     TYPES.map((t) => {
       const gs = games.filter((g) => g.game.type === t);
       return [
-        t, `${num(rowPriceFor(t))} kr`, `${BUDGET_KR[t]} kr`, spikeSettings(gs[0]?.legs ?? 8).join("/"),
+        t, `${priceLabel(t, gs.map((g) => g.game.date))} kr`, `${BUDGET_KR[t]} kr`, spikeSettings(gs[0]?.legs ?? 8).join("/"),
         gs.filter((g) => g.period === "träning").length, gs.filter((g) => g.period === "validering").length,
         excluded[t]?.gallop ?? 0, excluded[t]?.early ?? 0,
       ];
@@ -464,7 +467,7 @@ function main() {
     est1.sort((a, b) => a - b);
     ratio.sort((a, b) => a - b);
     const med = (v: number[]) => (v.length ? v[Math.floor(v.length / 2)] : NaN);
-    priceRows.push([t, `${num(getRowPrice(t))} kr`, est.length ? `${num(med(est))} kr` : "–", est.length,
+    priceRows.push([t, `${priceLabel(t, data.games.filter((g) => g.type === t).map((g) => g.date))} kr`, est.length ? `${num(med(est))} kr` : "–", est.length,
       est.length ? `${num(est[Math.floor(est.length * 0.25)])}–${num(est[Math.floor(est.length * 0.75)])} kr` : "–",
       est1.length ? `${num(med(est1))} kr` : "–",
       ratio.length ? num(med(ratio), 3) : "–"]);

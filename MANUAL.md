@@ -30,7 +30,7 @@
 
 ## 1. Introduktion
 
-**Trava** är ett verktyg för dig som spelar V85 (och liknande ATG-spel). Systemet hämtar aktuell tävlingsdata direkt från ATG, räknar ut sannolikheter baserat på form, odds, konsistens, tider och startspår, och låter dig dela anteckningar och diskutera med dina spelvänner i ett gemensamt sällskap.
+**Trava** är ett verktyg för dig som spelar V75 (och liknande ATG-spel som V86, V64 och V65). Systemet hämtar aktuell tävlingsdata direkt från ATG, räknar ut sannolikheter baserat på form, odds, konsistens, tider och startspår, och låter dig dela anteckningar och diskutera med dina spelvänner i ett gemensamt sällskap.
 
 Menyn har fyra delar: **Lopp** (omgången och hästarna), **System** (dina sparade system), **Utvärdering** (hur träffsäkra måtten har varit) och **Sällskap** (dina sällskap, din profil och utseendet). Manualen når du från **?** högst upp, och varje understruket ord i appen går att trycka på för en kort förklaring.
 
@@ -58,13 +58,13 @@ Appen är byggd för att ge dig ett bättre beslutsunderlag – den ersätter in
 
 ## 3. Hämta omgång
 
-Kommande omgångar hämtas automatiskt: V85, V86, V75, GS75, V64 och V65 för i dag och två dagar framåt läggs in av sig själva. Odds och streck uppdateras också automatiskt, tätare ju närmare start: två gånger per dygn när det är mer än ett dygn kvar, var tredje timme samma dag, varje halvtimme de sista tre timmarna och var tionde minut den sista timmen. Efter första start uppdateras de inte mer.
+Kommande omgångar hämtas automatiskt: V75, V86, GS75, V64 och V65 (och V85 om ATG tar tillbaka det) för i dag och två dagar framåt läggs in av sig själva. Odds och streck uppdateras också automatiskt, tätare ju närmare start: två gånger per dygn när det är mer än ett dygn kvar, var tredje timme samma dag, varje halvtimme de sista tre timmarna och var tionde minut den sista timmen. Efter första start uppdateras de inte mer.
 
 När du öppnar appen visas den närmast kommande omgången. Finns ingen kommande visas den senaste.
 
 Vill du ha en annan omgång, till exempel en äldre, hämtar du den själv:
 
-1. Tryck på omgångens namn högst upp (t.ex. **V85 · Solvalla**, eller **Välj omgång** om ingen är inladdad). Ett blad öppnas med datumväljare, tillgängliga spel och sparade omgångar. Har du ingen omgång inladdad öppnar startsidans knapp **Hämta en omgång** bladet åt dig.
+1. Tryck på omgångens namn högst upp (t.ex. **V75 · Solvalla**, eller **Välj omgång** om ingen är inladdad). Ett blad öppnas med datumväljare, tillgängliga spel och sparade omgångar. Har du ingen omgång inladdad öppnar startsidans knapp **Hämta en omgång** bladet åt dig.
 2. Välj ett **datum** i datumväljaren.
 3. Tillgängliga spel för det datumet laddas automatiskt och visas som knappar med **Hämta**.
 4. Om inga spel finns för valt datum visas texten "Inga spel".
@@ -77,7 +77,7 @@ Vill du ha en annan omgång, till exempel en äldre, hämtar du den själv:
 
 ## 4. Navigera bland omgångar
 
-Högst upp står omgången, till exempel **V85 · Solvalla** och datumet. Tryck på den för att byta omgång, hämta en ny från ATG eller hämta resultat.
+Högst upp står omgången, till exempel **V75 · Solvalla** och datumet. Tryck på den för att byta omgång, hämta en ny från ATG eller hämta resultat.
 
 Under den ligger fliken **Alla** och avdelningarna **1–8**. **Alla** visar hela omgången i en lista (se [Hela omgången](#43-hela-omgången)). Siffran under ett nummer är hur många hästar du har valt i avdelningen, och ett guldstreck betyder att resultatet är klart.
 
@@ -254,7 +254,7 @@ Inne i ett sällskap finns flikarna **Forum**, **Anteckningar**, **Spel** och **
 - **Bygg system** öppnar loppvyn för omgången. System du sparar där kan du dela med sällskapet.
 - Sällskapets **utkast** och **sparade system**. När resultaten är hämtade rättas systemen: resultatet står som **6 av 8 rätt** och valda vinnare är guldfärgade. I sammanfattningen ser du vilka avdelningar som sprack, vem som vann där och hur många av spikarna som höll. Sammanfattningen visas när hela facit finns.
 - **Sällskapsligan** är en topplista över medlemmarnas systemträffar i alla rättade omgångar: antal omgångar, totala rätt, snitt och bästa omgång. Har du flera system i samma omgång räknas det bästa. De tre första har guld, silver och brons, och märket **Vann senast** visar vem som vann den senast rättade omgången.
-- Under **Insatser** registrerar du dina spel. Enklast är att trycka på **Jag spelade detta** på ett system. Då fylls insatsen (rader × radpris) i och kopplas till systemet. Du kan också fylla i **Spel**, **Avd**, **Häst** och **Insats** själv och trycka på **Lägg till insats**. När omgången är avgjord skriver du in utdelningen på dina egna insatser och trycker på **Spara**. **Ta bort** frågar först om du är säker.
+- Under **Insatser** registrerar du dina spel. Enklast är att trycka på **Jag spelade detta** på ett system. Då fylls insatsen (rader × radpris, avrundat till hela kronor) i och kopplas till systemet. Du kan också fylla i **Spel**, **Avd**, **Häst** och **Insats** själv och trycka på **Lägg till insats**. När omgången är avgjord skriver du in utdelningen på dina egna insatser och trycker på **Spara**. **Ta bort** frågar först om du är säker.
 - **Visa avkastning per medlem** visar varje medlems insats, utdelning och avkastning över alla omgångar.
 
 **Sällskapet**
@@ -328,7 +328,7 @@ Hästens vinstchans enligt spelmarknaden. Alla hästar i loppet blir tillsammans
 
 ### Streck
 
-Hur stor del av V85-spelarnas insatser i avdelningen som ligger på hästen. 30 % betyder att nästan var tredje krona är på den.
+Hur stor del av V-spelarnas insatser (V75, V86 …) i avdelningen som ligger på hästen. 30 % betyder att nästan var tredje krona är på den.
 
 ### Odds
 
@@ -344,7 +344,7 @@ Vinstchans räknad bara på hästens egna meriter: km-tider, form, spår, distan
 
 ### Skräll
 
-Lågt streckad häst där vinnaroddsen tror mer på hästen än V85-spelarna gör, och som har hög klass: streck under 15 %, oddschansen minst 5 procentenheter över strecket och topp 3 i loppet på pengar per start. På ett års lopp har skrällkandidaterna vunnit 16 % av gångerna, mot 9 % som strecket sa.
+Lågt streckad häst där vinnaroddsen tror mer på hästen än V-spelarna gör, och som har hög klass: streck under 15 %, oddschansen minst 5 procentenheter över strecket och topp 3 i loppet på pengar per start. På ett års lopp har skrällkandidaterna vunnit 16 % av gångerna, mot 9 % som strecket sa.
 
 ### Skrällbud
 
@@ -384,7 +384,8 @@ Hur stor utdelningen väntas bli om systemet går in, jämfört med ett system m
 
 | Ord | Förklaring |
 |-----|-----------|
-| **V85** | Spelform på ATG där du ska pricka vinnaren i 8 lopp |
+| **V75** | Spelform på ATG där du ska pricka vinnaren i 7 lopp. 60 öre per rad sedan 28 november 2026 (tidigare 50 öre) |
+| **V85** | Spelform med 8 lopp som tillfälligt ersatte V75. Pausad av ATG sedan november 2026 |
 | **ATG** | AB Trav och Galopp – den svenska speloperatören för travsport |
 | **Spik** | En avdelning där du bara har med en häst |
 | **Autostart** | Hästarna startar bakom startbilen, som kör ifrån dem vid startlinjen |
