@@ -5,7 +5,8 @@ import Link from 'next/link'
 import { GameSystem } from '@/lib/types'
 import { deleteSystem } from '@/lib/actions/systems'
 import { addBetFromSystem } from '@/lib/actions/bets'
-import { isWinningHorse } from '@/lib/systemsHelpers'
+import { explainSystemResult, type GameResultDetails } from '@/lib/systemResult'
+import { SystemResultSummary } from '@/components/SystemResultSummary'
 import { formatRowCost } from '@/lib/atg'
 import { Badge, Button } from '@/components/ui'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
@@ -15,7 +16,7 @@ interface SystemCardProps {
   system: GameSystem
   currentUserId: string
   onDeleted?: (id: string) => void
-  winnersByRace?: Record<number, string>
+  resultDetails?: GameResultDetails
   gameType?: string
   gameId?: string | null
   /** True om inloggad användare redan registrerat detta system som insats */
@@ -28,7 +29,7 @@ interface SystemCardProps {
  * Ett sparat system eller utkast: namn, märke, resultat och hästarna per
  * avdelning. När loppet är rättat är vinnaren guld och övriga utgångna.
  */
-export function SystemCard({ system, currentUserId, onDeleted, winnersByRace, gameType = '', gameId, alreadyLogged = false, onBetLogged }: SystemCardProps) {
+export function SystemCard({ system, currentUserId, onDeleted, resultDetails, gameType = '', gameId, alreadyLogged = false, onBetLogged }: SystemCardProps) {
   const isOwner = system.user_id === currentUserId
   const [isPending, startTransition] = useTransition()
   const [error, setError] = useState<string | null>(null)
@@ -44,6 +45,8 @@ export function SystemCard({ system, currentUserId, onDeleted, winnersByRace, ga
   const sorted = [...system.selections].sort((a, b) => a.race_number - b.race_number)
   const rowsText = `${system.total_rows} ${system.total_rows === 1 ? 'rad' : 'rader'} · ${formatRowCost(system.total_rows, gameType)}`
   const graded = !system.is_draft && system.is_graded
+  const raceCount = resultDetails ? Object.keys(resultDetails).length : 0
+  const result = graded && resultDetails ? explainSystemResult(sorted, system.score, resultDetails) : null
 
   async function handleLogBet() {
     setLogging(true)
@@ -86,7 +89,7 @@ export function SystemCard({ system, currentUserId, onDeleted, winnersByRace, ga
   }
 
   return (
-    <article className="ta-card ta-card-pad flex flex-col gap-3">
+    <article id={`system-${system.id}`} className="ta-card ta-card-pad flex flex-col gap-3">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex flex-col gap-1">
           <div className="flex items-center gap-2 flex-wrap">
@@ -99,23 +102,26 @@ export function SystemCard({ system, currentUserId, onDeleted, winnersByRace, ga
         </div>
         {!system.is_draft && (
           <span style={{ font: '600 15px/20px var(--font-sans)', color: graded ? 'var(--ink)' : 'var(--ink-muted)', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
-            {graded && system.score != null ? `${system.score} av ${sorted.length} rätt` : 'Pågår'}
+            {graded && system.score != null ? `${system.score} av ${raceCount || sorted.length} rätt` : 'Pågår'}
           </span>
         )}
       </div>
+
+      {result && <SystemResultSummary result={result} />}
 
       {sorted.length === 0 ? (
         <p className="ta-text-sm">Inga hästar valda ännu.</p>
       ) : (
         <div className="ta-divided">
           {sorted.map(sel => {
-            const resultKnown = graded && winnersByRace != null && sel.race_number in winnersByRace
+            const winners = graded ? resultDetails?.[sel.race_number] : undefined
+            const resultKnown = !!winners?.length
             return (
               <div key={sel.race_number} className="flex items-center gap-3" style={{ padding: '6px 0' }}>
                 <span style={{ width: 48, flex: 'none', font: '500 13px/18px var(--font-sans)', color: 'var(--ink-muted)' }}>{`Avd ${sel.race_number}`}</span>
                 <span className="flex flex-wrap gap-1">
                   {[...sel.horses].sort((a, b) => a.start_number - b.start_number).map(h => {
-                    const won = resultKnown && isWinningHorse(winnersByRace, sel.race_number, h.horse_id)
+                    const won = winners?.some((w) => w.horseId === h.horse_id)
                     const state = !resultKnown ? '' : won ? ' ta-sn-p1' : ' ta-sn-finished'
                     return (
                       <span key={h.horse_id} className={`ta-sn${state}`} aria-label={won ? `${h.start_number}, vann` : undefined}>

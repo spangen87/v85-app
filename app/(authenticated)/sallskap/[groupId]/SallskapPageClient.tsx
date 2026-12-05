@@ -22,13 +22,14 @@ interface SallskapPageClientProps {
   initialSystems: GameSystem[];
   league: GroupLeague;
   defaultGameId: string | null;
+  initialTab?: SallskapTab;
   currentUserId: string;
 }
 
 export function SallskapPageClient({
-  group, members, games, initialPosts, initialNotes, initialSystems, league, defaultGameId, currentUserId,
+  group, members, games, initialPosts, initialNotes, initialSystems, league, defaultGameId, currentUserId, initialTab = "forum",
 }: SallskapPageClientProps) {
-  const [activeTab, setActiveTab] = useState<SallskapTab>("forum");
+  const [activeTab, setActiveTab] = useState<SallskapTab>(initialTab);
   // Omgången är gemensam för Forum, Anteckningar och Spel
   const [gameId, setGameId] = useState<string | null>(defaultGameId);
   // Serverns data gäller bara tills man byter omgång; därefter hämtas allt färskt

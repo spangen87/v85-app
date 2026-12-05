@@ -10,7 +10,7 @@ import { SallskapPageClient } from "./SallskapPageClient";
 
 interface Props {
   params: Promise<{ groupId: string }>;
-  searchParams: Promise<{ game?: string }>;
+  searchParams: Promise<{ game?: string; tab?: string }>;
 }
 
 async function getAllGames(supabase: Awaited<ReturnType<typeof createClient>>) {
@@ -23,7 +23,7 @@ async function getAllGames(supabase: Awaited<ReturnType<typeof createClient>>) {
 
 export default async function SallskapPage({ params, searchParams }: Props) {
   const { groupId } = await params;
-  const { game: gameParam } = await searchParams;
+  const { game: gameParam, tab } = await searchParams;
 
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -72,6 +72,7 @@ export default async function SallskapPage({ params, searchParams }: Props) {
       initialSystems={initialSystems}
       league={league}
       defaultGameId={defaultGameId}
+      initialTab={tab === "spel" ? "spel" : "forum"}
       currentUserId={user.id}
     />
   );

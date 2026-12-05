@@ -4,7 +4,8 @@ jest.mock("next/link", () => ({ __esModule: true, default: ({ href, children, ..
 const getGroupPosts = jest.fn(async (_g: string, gameId: string) => [{ id: `p-${gameId}`, content: `färskt ${gameId}`, author_id: "u2", author_display_name: "Ludde", created_at: new Date().toISOString(), replies: [] }]);
 jest.mock("@/lib/actions/posts", () => ({ getGroupPosts: (...a: [string, string]) => getGroupPosts(...a), addPost: jest.fn(), deletePost: jest.fn() }));
 jest.mock("@/lib/actions/notes", () => ({ getGroupNotesForGame: jest.fn(async () => []) }));
-jest.mock("@/lib/actions/systems", () => ({ getGroupSystems: jest.fn(async () => []), getWinnersForGame: jest.fn(async () => ({})), deleteSystem: jest.fn() }));
+jest.mock("@/lib/actions/systems", () => ({ getGroupSystems: jest.fn(async () => []), deleteSystem: jest.fn() }));
+jest.mock("@/lib/actions/gameResultDetails", () => ({ getGameResultDetails: jest.fn(async () => ({})) }));
 jest.mock("@/lib/actions/bets", () => ({
   getMyLoggedSystemIds: jest.fn(async () => []), addBetFromSystem: jest.fn(), getGroupBets: jest.fn(async () => []), getGroupBetStats: jest.fn(async () => []),
   addBet: jest.fn(), updateBetPayout: jest.fn(), deleteBet: jest.fn(),

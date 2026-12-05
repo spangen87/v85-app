@@ -2,6 +2,7 @@
 
 import { useState, useSyncExternalStore, useCallback } from "react";
 import Link from "next/link";
+import { SystemResultSummary } from "@/components/SystemResultSummary";
 import type { GradedOutcome } from "@/lib/actions/outcome";
 
 const DISMISS_KEY_PREFIX = "outcome-dismissed-";
@@ -30,9 +31,9 @@ export function SystemOutcomeBanner({ outcome }: { outcome: GradedOutcome | null
     }, [gameId]),
     () => true
   );
-  const [manuallyDismissed, setManuallyDismissed] = useState(false);
+  const [dismissedGameId, setDismissedGameId] = useState<string | null>(null);
 
-  if (!outcome || storedDismissed || manuallyDismissed) return null;
+  if (!outcome || storedDismissed || dismissedGameId === gameId) return null;
 
   function dismiss() {
     try {
@@ -40,7 +41,7 @@ export function SystemOutcomeBanner({ outcome }: { outcome: GradedOutcome | null
     } catch {
       // localStorage otillgänglig — bannern döljs ändå för sessionen
     }
-    setManuallyDismissed(true);
+    setDismissedGameId(gameId);
   }
 
   const { game, systems, bestScore } = outcome;
@@ -73,7 +74,7 @@ export function SystemOutcomeBanner({ outcome }: { outcome: GradedOutcome | null
         {shown.map((s) => (
           <li key={s.id}>
             <Link
-              href={s.group_id ? `/sallskap/${s.group_id}` : "/system"}
+              href={`${s.group_id ? `/sallskap/${encodeURIComponent(s.group_id)}?tab=spel&` : "/system?"}game=${encodeURIComponent(game.id)}#system-${encodeURIComponent(s.id)}`}
               className="flex items-center gap-2 px-4 py-2 text-sm transition hover:underline"
               style={{ borderTop: "1px solid var(--tn-border)" }}
             >
@@ -85,7 +86,7 @@ export function SystemOutcomeBanner({ outcome }: { outcome: GradedOutcome | null
                     : { background: "var(--tn-bg-chip)", color: "var(--tn-text-dim)" }
                 }
               >
-                {s.score}/8
+                {s.race_count > 0 ? `${s.score}/${s.race_count}` : `${s.score} rätt`}
               </span>
               <span className="min-w-0 flex-1 truncate" style={{ color: "var(--tn-text)" }}>
                 {s.name}
@@ -100,12 +101,18 @@ export function SystemOutcomeBanner({ outcome }: { outcome: GradedOutcome | null
                 </span>
               )}
             </Link>
+            {s.result && (
+              <details className="px-4 pb-2">
+                <summary className="ta-link ta-text-sm cursor-pointer">Vad avgjorde systemet?</summary>
+                <SystemResultSummary result={s.result} />
+              </details>
+            )}
           </li>
         ))}
       </ul>
       {systems.length > shown.length && (
         <p className="px-4 py-2 text-xs" style={{ color: "var(--tn-text-faint)", borderTop: "1px solid var(--tn-border)" }}>
-          + {systems.length - shown.length} system till — se Spel-fliken i sällskapet.
+          + {systems.length - shown.length} system till. Se Mina system eller sällskapets Spel-flik.
         </p>
       )}
     </section>
