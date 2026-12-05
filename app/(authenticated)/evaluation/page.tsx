@@ -25,20 +25,19 @@ export default async function EvaluationPage() {
     .order("date", { ascending: false })
     .limit(100);
 
-  // Alla startande i lopp med formscore (även de som galopperat) — sidvis,
+  // Alla startande (även de som galopperat) — sidvis,
   // Supabase returnerar högst 1 000 rader per anrop
   const rows: (EvalStarterRow & BadgeStarterRow)[] = [];
   for (let from = 0; ; from += 1000) {
     const { data: page } = await supabase
       .from("starters")
       .select(`
-        race_id, start_number, formscore, fundamental_p, finish_position,
+        race_id, start_number, fundamental_p, finish_position,
         odds, bet_distribution, earnings_total, starts_total, last_5_results,
         shoes_reported, shoes_front, shoes_back, shoes_front_changed, shoes_back_changed,
         races ( race_number, game_id, games ( id, date, game_type, track ) ),
         horses ( name )
       `)
-      .not("formscore", "is", null)
       .order("race_id")
       .order("start_number")
       .range(from, from + 999);

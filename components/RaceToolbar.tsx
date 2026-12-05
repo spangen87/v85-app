@@ -7,7 +7,6 @@ import { activeFilterCount, EMPTY_FILTERS, SORT_KEYS, SORT_LABELS, type Filters,
 export type RaceView = "lista" | "tabell";
 
 const CHECKS: { key: Exclude<keyof Filters, "search">; label: string }[] = [
-  { key: "value", label: "Bara värde" },
   { key: "skrall", label: "Bara skräll" },
   { key: "skrallbud", label: "Bara omgångens skrällbud" },
   { key: "signal", label: "Bara signal" },

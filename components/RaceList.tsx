@@ -192,8 +192,6 @@ export function RaceList({
               form={r.form}
               badges={r.badges}
               signalScore={r.edgeScore}
-              valueDelta={r.valueDelta}
-              isValue={r.isValue}
               state={r.numberState}
               dimmed={r.scratched}
               onToggleSystem={onToggle(r)}

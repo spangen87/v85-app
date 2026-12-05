@@ -31,19 +31,13 @@ const prob = (p: number) => ({ p, streckProb: null, oddsProb: null, source: "ble
 
 describe("buildRowModels", () => {
   it("räknar chans, värde och rang", () => {
-    const r = race([starter(1, { bet_distribution: 20, formscore: 70 }), starter(2, { bet_distribution: 40, formscore: 60 })]);
+    const r = race([starter(1, { bet_distribution: 20 }), starter(2, { bet_distribution: 40 })]);
     const rows = buildRowModels(r, maps({ prob: { 1: prob(0.3), 2: prob(0.7) } }), new Set());
     expect(rows[0].chansPct).toBeCloseTo(30);
     expect(rows[0].valueDelta).toBeCloseTo(10);
-    expect(rows[0].isValue).toBe(true);
+    expect(rows[1].valueDelta).toBeCloseTo(30);
     expect(rows[0].chansRank).toBe(2);
     expect(rows[1].chansRank).toBe(1);
-    expect(rows[1].isValue).toBe(true);
-  });
-
-  it("värde kräver CS över 55", () => {
-    const r = race([starter(1, { bet_distribution: 20, formscore: 55 })]);
-    expect(buildRowModels(r, maps({ prob: { 1: prob(0.3) } }), new Set())[0].isValue).toBe(false);
   });
 
   it("skräll står före signal, struken står ensam", () => {
@@ -60,7 +54,7 @@ describe("buildRowModels", () => {
   it("före pooler: ingen chans, inget värde, saknad marknad", () => {
     const r = race([starter(1, { odds: null, bet_distribution: null }), starter(2, { odds: null, bet_distribution: null })]);
     const rows = buildRowModels(r, maps({ prob: { 1: { ...prob(0.5), source: "uniform" }, 2: { ...prob(0.5), source: "uniform" } } }), new Set());
-    expect(rows.every((x) => x.chansPct === null && !x.isValue)).toBe(true);
+    expect(rows.every((x) => x.chansPct === null && x.valueDelta === null)).toBe(true);
     expect(raceLacksMarket(rows)).toBe(true);
   });
 
@@ -105,7 +99,6 @@ describe("sortRows och filterRows", () => {
     expect(sortRows(rows, "streck").map((x) => x.n)).toEqual([1, 2, 3, 4]);
     expect(sortRows(rows, "odds").map((x) => x.n)).toEqual([1, 2, 3, 4]);
     expect(sortRows(rows, "grund").map((x) => x.n)).toEqual([2, 3, 1, 4]);
-    expect(sortRows(rows, "cs").map((x) => x.n)).toEqual([1, 3, 2, 4]);
     expect(sortRows(rows, "number").map((x) => x.n)).toEqual([1, 2, 3, 4]);
   });
 
@@ -114,7 +107,7 @@ describe("sortRows och filterRows", () => {
     expect(filterRows(rows, { ...EMPTY_FILTERS, hideLongshots: true }).map((x) => x.n)).toEqual([1, 2, 3, 4]);
     expect(filterRows(rows, { ...EMPTY_FILTERS, search: "lindq" }).map((x) => x.n)).toEqual([3]);
     expect(filterRows(rows, { ...EMPTY_FILTERS, search: "häst 2", signal: true }).map((x) => x.n)).toEqual([2]);
-    expect(activeFilterCount({ ...EMPTY_FILTERS, value: true, search: "  " })).toBe(1);
+    expect(activeFilterCount({ ...EMPTY_FILTERS, signal: true, search: "  " })).toBe(1);
     expect(activeFilterCount({ ...EMPTY_FILTERS, skrall: true, search: "x" })).toBe(2);
   });
 
@@ -145,15 +138,15 @@ describe("hela omgången (fliken Alla)", () => {
 
   it("snabbknapparna visar en sorts hästar åt gången och räknar inte strukna", () => {
     const bud = new Set(["1-3", "2-2"]);
-    expect(quickFilterCounts(rows, bud)).toEqual({ skrallbud: 1, value: 0, signal: 1, overplayed: 0 });
+    expect(quickFilterCounts(rows, bud)).toEqual({ skrallbud: 1, signal: 1, overplayed: 0 });
     const sb = toggleQuickFilter(EMPTY_FILTERS, "skrallbud");
     expect(filterRows(rows, sb, bud).map(rowKey)).toEqual(["1-3", "2-2"]);
     const signal = toggleQuickFilter({ ...sb, skrall: true }, "signal");
     expect([signal.skrall, signal.skrallbud, signal.signal]).toEqual([false, false, true]);
     expect(toggleQuickFilter(signal, "signal")).toEqual(EMPTY_FILTERS);
     // Söktexten och "dölj långskott" rörs inte
-    expect(toggleQuickFilter({ ...EMPTY_FILTERS, search: "x", hideLongshots: true }, "value"))
-      .toEqual({ ...EMPTY_FILTERS, search: "x", hideLongshots: true, value: true });
+    expect(toggleQuickFilter({ ...EMPTY_FILTERS, search: "x", hideLongshots: true }, "overplayed"))
+      .toEqual({ ...EMPTY_FILTERS, search: "x", hideLongshots: true, overplayed: true });
   });
 });
 
@@ -219,6 +212,6 @@ describe("överspelad och skor på", () => {
     expect(rows[1].badges).toEqual(["shoes"]);
     expect(filterRows(rows, { ...EMPTY_FILTERS, overplayed: true }).map((x) => x.n)).toEqual([1]);
     expect(quickFilterCounts(rows, new Set()).overplayed).toBe(1);
-    expect(toggleQuickFilter({ ...EMPTY_FILTERS, value: true }, "overplayed")).toMatchObject({ value: false, overplayed: true });
+    expect(toggleQuickFilter({ ...EMPTY_FILTERS, signal: true }, "overplayed")).toMatchObject({ signal: false, overplayed: true });
   });
 });

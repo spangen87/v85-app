@@ -15,14 +15,13 @@ export interface BadgeStarterRow extends EdgeInput {
   race_id: string;
   odds: number | null;
   bet_distribution: number | null;
-  formscore: number | null;
   finish_position: number | null;
   earnings_total: number | null;
   starts_total: number | null;
   races: { race_number: number; game_id: string } | null;
 }
 
-export type BadgeKey = "favorit" | "overplayed" | "shoes" | "skrall" | "skrallbud" | "signal" | "value";
+export type BadgeKey = "favorit" | "overplayed" | "shoes" | "skrall" | "skrallbud" | "signal";
 
 export interface BadgeStat {
   key: BadgeKey;
@@ -46,7 +45,6 @@ const GROUPS: { key: BadgeKey; label: string; term: TermId | null }[] = [
   { key: "skrall", label: "Skräll", term: "skrall" },
   { key: "skrallbud", label: "Skrällbud", term: "skrallbud" },
   { key: "signal", label: "Signal", term: "signal" },
-  { key: "value", label: "Värde", term: "varde" },
 ];
 
 /** Under så här många hästar är siffrorna för osäkra att dra slutsatser av */
@@ -107,7 +105,6 @@ export function computeBadgeStats(rows: BadgeStarterRow[]): { races: number; sta
         if (edge[i].shoesOn) tags.add("shoes");
         if (skrall[i].isCandidate) tags.add("skrall");
         if (edge[i].isEdge) tags.add("signal");
-        if ((s.formscore ?? 0) > 55 && chansPct != null && streckPct != null && chansPct > streckPct) tags.add("value");
         horses.push({
           raceNumber: s.races!.race_number, n: s.start_number, scratched: false,
           chansPct, streckPct, classRank: skrall[i].classRank, won: s.finish_position === 1, tags,

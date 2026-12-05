@@ -37,7 +37,6 @@ export function RaceTable({ races, rows, trackConfig, canSelect, onToggle, onOpe
                 <th scope="col"><Term term="varde">Värde</Term></th>
                 <th scope="col"><Term term="grund">Grund</Term></th>
                 <th scope="col" className="ta-left">Märke</th>
-                {all && <th scope="col"><Term term="cs">CS</Term></th>}
                 {all && <th scope="col" className="ta-left">Distans</th>}
                 {all && <th scope="col"><Term term="spar">Spår</Term></th>}
                 {all && <th scope="col">Resultat</th>}
@@ -71,10 +70,9 @@ export function RaceTable({ races, rows, trackConfig, canSelect, onToggle, onOpe
                     <td className="ta-strong">{fmtPct(r.chansPct)}</td>
                     <td className="ta-muted">{fmtPct(r.streckPct)}</td>
                     <td className="ta-muted">{fmtNum(r.odds)}</td>
-                    <td>{r.valueDelta != null ? <ValueDelta delta={r.valueDelta} highlight={r.isValue} /> : "–"}</td>
+                    <td>{r.valueDelta != null ? <ValueDelta delta={r.valueDelta} /> : "–"}</td>
                     <td className="ta-muted">{fmtPct(r.grundPct)}</td>
                     <td className="ta-left">{badge(r)}</td>
-                    {all && <td className="ta-muted">{r.cs ?? "–"}</td>}
                     {all && <td className="ta-left ta-muted">{dist?.label ?? "–"}</td>}
                     {all && <td className="ta-muted">{trackF != null ? `${s.post_position} (${fmtNum(trackF, 2)})` : "–"}</td>}
                     {all && <td className="ta-muted">{s.finish_position ? `${fmtOrdinal(s.finish_position)} · ${fmtKmTime(s.finish_time)}` : "–"}</td>}

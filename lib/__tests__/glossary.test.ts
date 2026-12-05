@@ -23,7 +23,7 @@ function manualSlugs(): Set<string> {
   return out;
 }
 
-const IDS: TermId[] = ["chans", "streck", "odds", "varde", "grund", "cs", "skrall", "skrallbud", "signal", "overspelad", "skorpa", "oense", "form", "spar", "vardeindex"];
+const IDS: TermId[] = ["chans", "streck", "odds", "varde", "grund", "skrall", "skrallbud", "signal", "overspelad", "skorpa", "oense", "form", "spar", "vardeindex"];
 
 describe("GLOSSARY", () => {
   it("har titel och förklaring för varje term", () => {

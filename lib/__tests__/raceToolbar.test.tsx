@@ -6,7 +6,7 @@ describe("RaceToolbar", () => {
   it("visar vy, sortering och antal aktiva filter", () => {
     const out = html(
       <RaceToolbar view="lista" onView={() => {}} sort="grund" onSort={() => {}}
-        filters={{ ...EMPTY_FILTERS, value: true, search: "x" }} onFilters={() => {}} />
+        filters={{ ...EMPTY_FILTERS, signal: true, search: "x" }} onFilters={() => {}} />
     );
     expect(out).toMatch(/aria-pressed="true"[^>]*>Lista/);
     expect(out).toContain("Sortera: Grund");
