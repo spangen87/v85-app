@@ -12,7 +12,6 @@
    - [Hela omgången](#43-hela-omgången)
 5. [Hästraden och detaljvyn](#5-hästraden-och-detaljvyn)
    - [Detaljvyn](#51-detaljvyn)
-   - [Composite Score (CS)](#52-composite-score-cs)
 6. [Tabellen](#6-tabellen)
    - [Kolumnerna](#61-kolumnerna)
    - [Grundchans](#62-grundchans)
@@ -88,8 +87,8 @@ Varje avdelning kan visas som **Lista** (en rad per häst) eller **Tabell** (all
 
 ### 4.2 Sortera och filtrera
 
-- **Sortera** – Chans (standard), Streck, Odds, Grund, CS eller Startnummer.
-- **Filter** – bara värde, bara skräll, bara omgångens skrällbud, bara signal, bara överspelade favoriter, dölj långskott (odds över 50) och sök på häst, kusk eller tränare. Siffran på knappen visar hur många filter som är på.
+- **Sortera** – Chans (standard), Streck, Odds, Grund eller Startnummer.
+- **Filter** – bara skräll, bara omgångens skrällbud, bara signal, bara överspelade favoriter, dölj långskott (odds över 50) och sök på häst, kusk eller tränare. Siffran på knappen visar hur många filter som är på.
 
 Strukna hästar hamnar alltid sist, nedtonade, med märket **Struken**.
 
@@ -99,7 +98,7 @@ Fliken **Alla** först bland avdelningarna samlar omgångens alla hästar i en l
 
 - Utan filter visas de **20** första. **Visa alla** visar resten.
 - **Skrällbud** visar omgångens fem bästa skrällbud: hästar under 15 % streck som är topp 3 i sitt lopp på pengar per start, sorterade på chans (se [Skrällbud](#skrällbud)). Listan finns alltid, även när ingen häst har märket **Skräll**.
-- **Värde** och **Signal** visar bara hästar med det märket i hela omgången.
+- **Signal** visar bara hästar med det märket i hela omgången.
 - **Överspelad** visar omgångens högt streckade hästar där chansen ligger klart under strecket (se [Överspelad](#överspelad)). Titta där innan du bestämmer dina spikar.
 - Siffran på knappen är hur många hästar det gäller. Tryck igen för att visa alla. Knapparna är samma filter som under **Filter**.
 - **Sortera** och **Filter** fungerar som i en avdelning.
@@ -111,7 +110,7 @@ Varje häst visas på en rad:
 
 - **Startnumret** till vänster. Tryck på det för att lägga hästen i systemet. Efter loppet visar det placeringen (guld, silver, brons).
 - **Namn, kusk och senaste 5** i mitten, och hästens märken: **Skräll**, **Signal +2** och varningarna **Överspelad** och **Skor på**. En häst kan ha flera.
-- **Chans** stort till höger, och under det **streck** och **odds**, som hos ATG. En grön siffra bredvid Chans, till exempel **+4,2**, betyder att hästen har spelvärde.
+- **Chans** stort till höger, och under det **streck** och **odds**, som hos ATG.
 
 Alla understrukna ord går att trycka på för en förklaring.
 
@@ -119,23 +118,19 @@ Alla understrukna ord går att trycka på för en förklaring.
 
 Tryck på raden för att öppna hästen. Telefonens bakåtknapp stänger den. Detaljvyn visar i ordning:
 
-1. **Bedömning** – Chans, Streck, Värde, Odds, Grund (med varför), CS och Spår, med en rad förklaring var.
+1. **Bedömning** – Chans, Streck, Värde, Odds, Grund (med varför) och Spår, med en rad förklaring var.
 2. **Signaler** – varje signal med poäng.
 3. **Senaste starter** – hämtas automatiskt från ATG.
 4. **Bästa tider** – per startmetod och distans, dagens lopp markerat.
 5. **Utrustning**, **Statistik**, **Kusk och tränare** och **Anteckningar**.
 
-### 5.2 Composite Score (CS)
-
-CS rankar fältet från 0 till 100: streck 85 %, form 5 %, jämnhet 5 % och klass (intjänat per start) 5 %. Vikterna är prövade mot 484 avgjorda lopp (november 2026). Distansrekord, odds, kuskform och galopprisk gjorde rankningen sämre och väger därför inte in. Eftersom strecket dominerar säger CS ungefär vad spelarna tycker; den oberoende bedömningen finns i **Grund**. Du hittar CS i detaljvyn och i tabellen under **Visa alla kolumner**.
-
 ## 6. Tabellen
 
 ### 6.1 Kolumnerna
 
-Tabellen visar **Häst, Chans, Streck, Odds, Värde, Grund** och **Märke** (på dator även **Senaste 5**). **Visa alla kolumner** lägger till **CS, Distans, Spår** och **Resultat**. Tryck på en rubrik för att se vad den betyder, på namnet för att öppna hästen och på numret för att lägga den i systemet.
+Tabellen visar **Häst, Chans, Streck, Odds, Värde, Grund** och **Märke** (på dator även **Senaste 5**). **Visa alla kolumner** lägger till **Distans, Spår** och **Resultat**. Tryck på en rubrik för att se vad den betyder, på namnet för att öppna hästen och på numret för att lägga den i systemet.
 
-Värde räknas som Chans minus streck. Grönt betyder att värdet är plus och att CS är över 55. Skräll, Signal, Överspelad och Skor på förklaras i [Ordlistan](#10-ordlista).
+Värde räknas som Chans minus streck. Skillnaden visas som en neutral siffra, inte ett märke. Skräll, Signal, Överspelad och Skor på förklaras i [Ordlistan](#10-ordlista).
 
 ### 6.2 Grundchans
 
@@ -168,7 +163,7 @@ För banor med **banspecifik konfiguration** (administreras på adminsidan) just
 - **Open stretch** (+0.12) — spår som gynnas av en extra innerfil på upploppet.
 - **Kort lopp** (−0.08) — yttre spår (5+) missgynnas extra i sprinterlopp.
 
-Justeringen beskrivs i detaljvyn under **Spår** och syns i tabellens **Spår**-kolumn (under **Visa alla kolumner**). Spårfaktorn väger inte in i CS.
+Justeringen beskrivs i detaljvyn under **Spår** och syns i tabellens **Spår**-kolumn (under **Visa alla kolumner**).
 
 ---
 
@@ -310,8 +305,8 @@ Anteckningar är kopplade till en specifik häst och visas för alla i de sälls
 
 **Utvärdering** i menyn visar hur märkena och toppvalen har gått.
 
-- **Märkenas facit** har en rad per märke: **Favoriten** (högst streck i loppet), **Överspelad**, **Skor på**, **Skräll**, **Skrällbud**, **Signal** och **Värde**. **Hästar** är hur många som haft märket, **Streck** och **Chans** är deras snitt (alltså hur ofta de borde ha vunnit) och **Vann** är hur ofta de gjorde det. Ett märke håller när Vann ligger på rätt sida om Chans: över för Skräll, Skrällbud, Signal och Värde, under för Överspelad och Skor på. Tabellen räknas om varje gång en omgång rättas, med samma regler som loppvyn använder i dag. En asterisk betyder färre än 100 hästar, och då är siffran osäker. Odds och streck är de som gällde vid senaste hämtningen före start.
-- **Toppval** jämför **CS** och **Grund** sida vid sida: hur ofta **toppvalet vinner** (hästen med högst värde i avdelningen) och hur ofta **vinnaren finns bland topp 3**. Under tabellen står hur många omgångar och avdelningar som räknas. Grund räknas bara på avdelningar där den finns, och strukna hästar räknas inte.
+- **Märkenas facit** har en rad per märke: **Favoriten** (högst streck i loppet), **Överspelad**, **Skor på**, **Skräll**, **Skrällbud** och **Signal**. **Hästar** är hur många som haft märket, **Streck** och **Chans** är deras snitt (alltså hur ofta de borde ha vunnit) och **Vann** är hur ofta de gjorde det. Ett märke håller när Vann ligger på rätt sida om Chans: över för Skräll, Skrällbud och Signal, under för Överspelad och Skor på. Tabellen räknas om varje gång en omgång rättas, med samma regler som loppvyn använder i dag. En asterisk betyder färre än 100 hästar, och då är siffran osäker. Odds och streck är de som gällde vid senaste hämtningen före start.
+- **Toppval** jämför **Chans** och **Grund** sida vid sida: hur ofta **toppvalet vinner** (hästen med högst värde i avdelningen) och hur ofta **vinnaren finns bland topp 3**. Under tabellen står hur många omgångar och avdelningar som räknas. Grund räknas bara på avdelningar där alla hästar har den, och strukna hästar räknas inte.
 - **Per omgång** listar varje omgång med raden **Toppval vann 3 av 8**. Tryck på en omgång för att se vinnare, toppval och utfall per avdelning: **Vann** (guld), **Topp 3**, eller ett streck för miss.
 - **Omgångar** visar hur många omgångar som väntar på resultat. **Visa alla omgångar** listar alla inladdade omgångar som **Rättad** eller **Väntar på resultat**.
 
@@ -341,15 +336,11 @@ Vinnarodds från ATG:s vinnarspel. Odds 4,2 betyder att 1 kr blir 4,20 kr om hä
 
 ### Värde
 
-Chans minus streck, i procentenheter. Plus betyder att hästen vinner oftare än strecket säger, så en rätt rad delar potten med färre. Grön markering när värdet är plus och CS är över 55. Minus är inget fel, bara en häst som många andra också har spelat.
+Chans minus streck, i procentenheter. Plus betyder att hästen vinner oftare än strecket säger, så en rätt rad delar potten med färre. Minus är inget fel, bara en häst som många andra också har spelat. Skillnaden är ingen prognos för avkastning.
 
 ### Grund
 
 Vinstchans räknad bara på hästens egna meriter: km-tider, form, spår, distans, skor, kusk och tränare. Odds och streck används inte. Statistisk modell tränad på ett år av svenska V-lopp, 33 faktorer. En andra åsikt, ingen spelsignal. När Grund och streck är oense har strecket oftast haft rätt.
-
-### CS
-
-Rankning av fältet från 0 till 100: streck 85 %, form 5 %, jämnhet 5 % och klass (intjänat per start) 5 %.
 
 ### Skräll
 

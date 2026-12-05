@@ -2,7 +2,7 @@ import { computeBadgeStats, type BadgeStarterRow } from "../badgeStats";
 
 function row(race: number, n: number, o: Partial<BadgeStarterRow> = {}): BadgeStarterRow {
   return {
-    race_id: `g_${race}`, start_number: n, odds: 10, bet_distribution: 10, formscore: 40, finish_position: null,
+    race_id: `g_${race}`, start_number: n, odds: 10, bet_distribution: 10, finish_position: null,
     earnings_total: 100_000, starts_total: 10,
     shoes_reported: true, shoes_front: true, shoes_back: true, shoes_front_changed: false, shoes_back_changed: false,
     last_5_results: [], races: { race_number: race, game_id: "g" },
@@ -48,7 +48,7 @@ describe("computeBadgeStats", () => {
   });
 
   it("tomma grupper ger noll utan att dela med noll", () => {
-    expect(get("value")).toMatchObject({ n: 0, winPct: 0, expectedPct: 0 });
+    expect(get("signal")).toMatchObject({ n: 0, winPct: 0, expectedPct: 0 });
     // Avd 1 nr 3: streck 10 %, oddsen säger 33 %, topp 3 på klass
     expect(get("skrall").n).toBe(1);
   });

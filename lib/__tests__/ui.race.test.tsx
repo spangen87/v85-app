@@ -11,10 +11,6 @@ describe("HorseRow", () => {
     expect(out).toContain("Odds 5,1");
     expect(out).not.toContain("ta-delta");
   });
-  it("grönt värde bara när hästen är värde", () => {
-    expect(html(<HorseRow {...base} isValue valueDelta={6.5} />)).toContain("ta-delta-hl");
-    expect(html(<HorseRow {...base} valueDelta={6.5} />)).not.toContain("ta-delta");
-  });
   it("högst ett märke", () => {
     expect(html(<HorseRow {...base} badges={["skrall"]} />).match(/class="ta-badge/g)).toHaveLength(1);
     expect(html(<HorseRow {...base} badges={["overplayed", "shoes"]} />)).toContain("Överspelad");

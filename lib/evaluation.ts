@@ -1,7 +1,11 @@
 /**
- * Utvärderingsmått: hur ofta CS:s respektive Grundchans toppval vinner.
+ * Utvärderingsmått: hur ofta Chans respektive Grundchans toppval vinner.
  * Räknas på alla startande (även hästar som galopperat) i lopp med vinnare.
+ * Chans räknas som i loppvyn (lib/probability.ts) på sparade odds och streck.
  */
+
+import { computeWinProbabilities } from "./probability";
+import { scratchedMask } from "./fundamental";
 
 export interface Overall {
   games_evaluated: number;
@@ -16,7 +20,8 @@ export interface Overall {
 export interface EvalStarterRow {
   race_id: string;
   start_number: number;
-  formscore: number | null;
+  odds: number | null;
+  bet_distribution: number | null;
   fundamental_p: number | null;
   finish_position: number | null;
   races: {
@@ -92,14 +97,19 @@ export function computeEvaluation(rows: EvalStarterRow[]): { overall: Overall; g
     let gameTop3 = 0;
 
     for (const [, starters] of races) {
-      const winner = starters.find((s) => s.finish_position === 1);
-      if (!winner) continue;
+      const winners = starters.filter((s) => s.finish_position === 1);
+      if (winners.length !== 1) continue;
+      const winner = winners[0];
 
-      const ranked = [...starters]
-        .filter((s) => s.formscore != null)
-        .sort((a, b) => (b.formscore ?? 0) - (a.formscore ?? 0));
-
-      if (ranked.length === 0) continue;
+      // Chans som i loppvyn: strukna (saknar odds när loppet har odds) räknas inte
+      const mask = scratchedMask(starters);
+      const active = starters.filter((_, i) => !mask[i]);
+      if (active.length < 2 || !active.includes(winner)) continue;
+      const probs = computeWinProbabilities(active);
+      if (probs.some((p) => p.source === "uniform")) continue;
+      const ranked = active.map((s, i) => ({ s, p: probs[i].p }))
+        .sort((a, b) => b.p - a.p || a.s.start_number - b.s.start_number)
+        .map((x) => x.s);
 
       const topPick = ranked[0];
       const top3 = ranked.slice(0, 3).map((s) => s.start_number);
@@ -107,10 +117,10 @@ export function computeEvaluation(rows: EvalStarterRow[]): { overall: Overall; g
       const top_pick_won = topPick.start_number === winner.start_number;
       const top_3_covered_winner = top3.includes(winner.start_number);
 
-      // Grundchans: rangordna bland hästar med sparat värde (strukna saknar
-      // värde); kräver att vinnaren har ett värde och minst två hästar har det
-      const withGrund = starters.filter((s) => s.fundamental_p != null);
-      if (winner.fundamental_p != null && withGrund.length >= 2) {
+      // Grundchans: samma lopp och hästar som Chans; kräver att alla
+      // startande hästar har ett sparat värde
+      const withGrund = ranked.filter((s) => (s.fundamental_p ?? 0) > 0);
+      if (withGrund.length === ranked.length) {
         const byGrund = [...withGrund].sort((a, b) => (b.fundamental_p ?? 0) - (a.fundamental_p ?? 0));
         fundamentalRaces++;
         if (byGrund[0].start_number === winner.start_number) fundamentalTopWins++;

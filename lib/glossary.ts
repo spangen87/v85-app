@@ -2,7 +2,7 @@
  * Ordlistan — enda källan för förklaringar i appen. Samma texter står under
  * "## 10. Ordlista" i MANUAL.md; ändra båda samtidigt. `anchor` är rubrikens id.
  */
-export type TermId = "chans" | "streck" | "odds" | "varde" | "grund" | "cs" | "skrall" | "skrallbud" | "signal" | "overspelad" | "skorpa" | "oense" | "form" | "spar" | "vardeindex";
+export type TermId = "chans" | "streck" | "odds" | "varde" | "grund" | "skrall" | "skrallbud" | "signal" | "overspelad" | "skorpa" | "oense" | "form" | "spar" | "vardeindex";
 
 export interface GlossaryEntry {
   title: string;
@@ -34,8 +34,7 @@ export const GLOSSARY: Record<TermId, GlossaryEntry> = {
   varde: {
     title: "Värde",
     what: "Chans minus streck, i procentenheter. Plus betyder att hästen vinner oftare än strecket säger, så en rätt rad delar potten med färre.",
-    how: "Grön markering när värdet är plus och CS är över 55.",
-    note: "Minus är inget fel, bara en häst som många andra också har spelat.",
+    note: "Minus är inget fel, bara en häst som många andra också har spelat. Skillnaden är ingen prognos för avkastning.",
     anchor: "värde",
   },
   grund: {
@@ -44,12 +43,6 @@ export const GLOSSARY: Record<TermId, GlossaryEntry> = {
     how: "Statistisk modell tränad på ett år av svenska V-lopp, 33 faktorer.",
     note: "En andra åsikt, ingen spelsignal. När Grund och streck är oense har strecket oftast haft rätt.",
     anchor: "grund",
-  },
-  cs: {
-    title: "CS",
-    what: "Rankning av fältet från 0 till 100. Högst CS står överst när du sorterar på CS.",
-    how: `Streck 85${NB}%, form 5${NB}%, jämnhet 5${NB}% och klass (intjänat per start) 5${NB}%.`,
-    anchor: "cs",
   },
   skrall: {
     title: "Skräll",

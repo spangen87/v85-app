@@ -5,7 +5,7 @@ import { Assessment, Button, FormStrip, RowBadges, StartNumber, Term, ValueDelta
 import { HorseNotes } from "./notes/HorseNotes";
 import { useModalLayer } from "@/lib/modalLayer";
 import { fmtKmTime, fmtKr, fmtNum, fmtOrdinal, fmtPct } from "@/lib/format";
-import { chansNote, distanceCategory, grundNote, placementLine, rankNote, trackNote } from "@/lib/horseDetail";
+import { chansNote, distanceCategory, grundNote, placementLine, trackNote } from "@/lib/horseDetail";
 import type { RowModel } from "@/lib/raceView";
 import type { Race } from "@/lib/raceTypes";
 import type { Group, TrackConfig } from "@/lib/types";
@@ -137,11 +137,9 @@ export function HorseDetail({ race, row, reasons, signals, trackConfig, userGrou
               { key: "chans", label: <Term term="chans" />, value: fmtPct(row.chansPct), note: chansNote(row.chansRank) },
               { key: "streck", label: <Term term="streck" />, value: fmtPct(row.streckPct),
                 note: row.isOverplayed ? <><Term term="overspelad">Överspelad</Term>: strecket är klart högre än chansen.</> : null },
-              { key: "varde", label: <Term term="varde" />, value: row.valueDelta != null ? <ValueDelta delta={row.valueDelta} highlight={row.isValue} /> : "–",
-                note: row.isValue ? "Vinner oftare än strecket säger." : null },
+              { key: "varde", label: <Term term="varde" />, value: row.valueDelta != null ? <ValueDelta delta={row.valueDelta} /> : "–" },
               { key: "odds", label: <Term term="odds" />, value: fmtNum(row.odds), note: s.p_odds != null ? `Platsodds ${fmtNum(s.p_odds, 2)}` : null },
               { key: "grund", label: <Term term="grund" />, value: fmtPct(row.grundPct), note: grundNote(reasons, row.disagree) },
-              { key: "cs", label: <Term term="cs" />, value: row.cs != null ? String(row.cs) : "–", note: rankNote(row.csRank, "i fältet") },
               { key: "spar", label: <Term term="spar" />, value: s.post_position != null ? String(s.post_position) : "–", note: trackNote(s.post_position, trackConfig, race.distance) },
             ]} />
           </Section>

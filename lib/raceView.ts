@@ -7,17 +7,17 @@ import type { Race, Starter } from "./raceTypes";
 import type { SystemSelection } from "./types";
 import type { NumberState } from "@/components/ui/StartNumber";
 
-export type SortKey = "chans" | "streck" | "odds" | "grund" | "cs" | "number";
-export const SORT_KEYS: SortKey[] = ["chans", "streck", "odds", "grund", "cs", "number"];
+export type SortKey = "chans" | "streck" | "odds" | "grund" | "number";
+export const SORT_KEYS: SortKey[] = ["chans", "streck", "odds", "grund", "number"];
 export const SORT_LABELS: Record<SortKey, string> = {
-  chans: "Chans", streck: "Streck", odds: "Odds", grund: "Grund", cs: "CS", number: "Startnummer",
+  chans: "Chans", streck: "Streck", odds: "Odds", grund: "Grund", number: "Startnummer",
 };
 
-export interface Filters { value: boolean; skrall: boolean; skrallbud: boolean; signal: boolean; overplayed: boolean; hideLongshots: boolean; search: string }
-export const EMPTY_FILTERS: Filters = { value: false, skrall: false, skrallbud: false, signal: false, overplayed: false, hideLongshots: false, search: "" };
+export interface Filters { skrall: boolean; skrallbud: boolean; signal: boolean; overplayed: boolean; hideLongshots: boolean; search: string }
+export const EMPTY_FILTERS: Filters = { skrall: false, skrallbud: false, signal: false, overplayed: false, hideLongshots: false, search: "" };
 
 export function activeFilterCount(f: Filters): number {
-  return [f.value, f.skrall, f.skrallbud, f.signal, f.overplayed, f.hideLongshots, f.search.trim().length > 0].filter(Boolean).length;
+  return [f.skrall, f.skrallbud, f.signal, f.overplayed, f.hideLongshots, f.search.trim().length > 0].filter(Boolean).length;
 }
 
 /** Märken på en häst. overplayed och shoes är varningar. */
@@ -35,13 +35,10 @@ export interface RowModel {
   streckPct: number | null;
   odds: number | null;
   valueDelta: number | null;
-  isValue: boolean;
   grundPct: number | null;
   grundRank: number | null;
   /** Rang i fältet på intjänat per start (1 = högst) */
   classRank: number | null;
-  cs: number | null;
-  csRank: number | null;
   disagree: boolean;
   /** Märkena i visningsordning; en struken häst har bara "scratched" */
   badges: RowBadge[];
@@ -102,18 +99,15 @@ export function buildRowModels(race: Race, maps: RaceMaps, selected: Set<number>
   const results = raceHasResults(race);
   const chans = new Map<number, number | null>();
   const grund = new Map<number, number | null>();
-  const cs = new Map<number, number | null>();
   for (const s of race.starters) {
     const p = maps.prob[s.start_number];
     const scratched = maps.scratched.has(s.start_number);
     chans.set(s.start_number, !scratched && p && p.source !== "uniform" ? p.p * 100 : null);
     const g = maps.fundamental[s.start_number]?.p;
     grund.set(s.start_number, !scratched && g != null ? g * 100 : null);
-    cs.set(s.start_number, scratched ? null : s.formscore);
   }
   const chansRanks = ranks(chans);
   const grundRanks = ranks(grund);
-  const csRanks = ranks(cs);
 
   return race.starters.map((s) => {
     const n = s.start_number;
@@ -121,7 +115,6 @@ export function buildRowModels(race: Race, maps: RaceMaps, selected: Set<number>
     const chansPct = chans.get(n) ?? null;
     const streckPct = s.bet_distribution != null && s.bet_distribution > 0 ? s.bet_distribution : null;
     const valueDelta = chansPct != null && streckPct != null ? chansPct - streckPct : null;
-    const isValue = !scratched && (s.formscore ?? 0) > 55 && streckPct != null && chansPct != null && chansPct > streckPct;
     const edge = maps.edge[n];
     const isEdge = !scratched && (edge?.isEdge ?? false);
     const overplayed = !scratched && isOverplayed(chansPct, streckPct);
@@ -146,12 +139,9 @@ export function buildRowModels(race: Race, maps: RaceMaps, selected: Set<number>
       streckPct,
       odds: s.odds != null && s.odds > 0 ? s.odds : null,
       valueDelta,
-      isValue,
       grundPct,
       grundRank: grundRanks.get(n) ?? null,
       classRank: maps.skrall[n]?.classRank ?? null,
-      cs: cs.get(n) ?? null,
-      csRank: csRanks.get(n) ?? null,
       disagree: !scratched && isDisagreement(grundPct != null ? grundPct / 100 : null, streckPct),
       badges,
       isOverplayed: overplayed,
@@ -179,7 +169,6 @@ export function sortRows(rows: RowModel[], key: SortKey): RowModel[] {
     streck: (a, b) => desc(a.streckPct, b.streckPct),
     odds: (a, b) => asc(a.odds, b.odds),
     grund: (a, b) => desc(a.grundPct, b.grundPct),
-    cs: (a, b) => desc(a.cs, b.cs),
     number: (a, b) => a.raceNumber - b.raceNumber || a.n - b.n,
   };
   return [...rows].sort((a, b) =>
@@ -207,7 +196,6 @@ export function filterRows(rows: RowModel[], f: Filters, skrallbud?: Set<string>
   const q = f.search.trim().toLowerCase();
   const bud = f.skrallbud ? skrallbud ?? skrallbudKeys(rows) : null;
   return rows.filter((r) =>
-    (!f.value || r.isValue) &&
     (!f.skrall || r.badges.includes("skrall")) &&
     (!bud || bud.has(rowKey(r))) &&
     (!f.signal || r.isEdge) &&
@@ -224,19 +212,18 @@ export const ALL_RACES = 0;
 export const ROUND_LIST_CAP = 20;
 
 /** Snabbknapparna i "Alla" — visar en sorts hästar åt gången */
-export type QuickFilter = "skrallbud" | "value" | "signal" | "overplayed";
+export type QuickFilter = "skrallbud" | "signal" | "overplayed";
 export const QUICK_FILTERS: { key: QuickFilter; label: string }[] = [
   { key: "skrallbud", label: "Skrällbud" },
-  { key: "value", label: "Värde" },
   { key: "signal", label: "Signal" },
   { key: "overplayed", label: "Överspelad" },
 ];
-const MARK_FILTERS = ["skrall", "skrallbud", "value", "signal", "overplayed"] as const;
+const MARK_FILTERS = ["skrall", "skrallbud", "signal", "overplayed"] as const;
 
 /** Slår på en snabbknapp (och stänger de andra märkesfiltren) eller stänger den om den redan var ensam på. */
 export function toggleQuickFilter(f: Filters, key: QuickFilter): Filters {
   const on = f[key] && MARK_FILTERS.every((k) => k === key || !f[k]);
-  return { ...f, skrall: false, skrallbud: false, value: false, signal: false, overplayed: false, [key]: !on };
+  return { ...f, skrall: false, skrallbud: false, signal: false, overplayed: false, [key]: !on };
 }
 
 /** Antal hästar per snabbknapp (strukna räknas inte). skrallbud från skrallbudKeys på hela omgången. */
@@ -244,7 +231,6 @@ export function quickFilterCounts(rows: RowModel[], skrallbud: Set<string>): Rec
   const live = rows.filter((r) => !r.scratched);
   return {
     skrallbud: live.filter((r) => skrallbud.has(rowKey(r))).length,
-    value: live.filter((r) => r.isValue).length,
     signal: live.filter((r) => r.isEdge).length,
     overplayed: live.filter((r) => r.isOverplayed).length,
   };
